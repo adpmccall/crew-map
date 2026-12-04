@@ -1293,6 +1293,7 @@ body {
 .submit-form input[type="text"],
 .submit-form input[type="url"],
 .submit-form input[type="email"],
+.submit-form input[type="tel"],
 .submit-form select,
 .submit-form textarea {
   font: inherit;
@@ -1387,6 +1388,14 @@ body {
   cursor: pointer;
 }
 .submit-form .submit-type input { width: auto; }
+
+/* A boxed group of ordinary text fields (the hiring contact). Same box as the
+   crew-type fieldset, laid out as a column with the form's usual spacing. */
+.submit-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
 
 /* The honeypot. Kept in the layout but visually gone and out of the tab order —
    `display:none` and `type=hidden` are both skipped by the bots this catches. */
