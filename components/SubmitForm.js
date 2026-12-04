@@ -56,7 +56,8 @@ const EMPTY = {
   submitter_email: "",
 };
 
-// People paste social links as "instagram.com/crew" without the https:// part.
+// People paste links as "instagram.com/crew" or "fs.usda.gov/crew" without the
+// https:// part. Used for the website and both social links.
 // Trim, add the protocol if it's missing, and keep blank as NULL.
 function cleanUrl(value) {
   const v = value.trim();
@@ -261,10 +262,10 @@ export default function SubmitForm() {
     if (form.town.trim().length < 2) e.town = "Which town, or the nearest one?";
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.submitter_email.trim()))
       e.submitter_email = "We need an email that works.";
-    if (form.website && form.website.trim().length > 300) e.website = "That URL is too long.";
     // The database caps these at 300 characters AFTER https:// is added, so
     // check the cleaned value. Otherwise a 300-character paste would pass
     // the input's maxLength and then fail the whole submission.
+    if ((cleanUrl(form.website) || "").length > 300) e.website = "That URL is too long.";
     if ((cleanUrl(form.instagram_url) || "").length > 300) e.instagram_url = "That URL is too long.";
     if ((cleanUrl(form.facebook_url) || "").length > 300) e.facebook_url = "That URL is too long.";
     if (form.notes.length > 1000) e.notes = "Keep this under 1000 characters.";
@@ -310,7 +311,7 @@ export default function SubmitForm() {
       longitude: geo.lng,
       // Comma-joined to match how `crews.resource` already stores several types.
       resource: form.resource.length ? form.resource.join(", ") : null,
-      website: form.website.trim() || null,
+      website: cleanUrl(form.website),
       // Every field from here to notes is optional. A blank one goes in as
       // NULL so the database never holds an empty string meaning "unknown".
       housing: form.housing || null,
