@@ -3,6 +3,36 @@
 Immediate next steps only. See `ARCHITECTURE.md` for the plan and
 `TODO_LATER.md` for the deferred backlog.
 
+## Search visibility, rename, submit form: LIVE 2026-12-04
+
+Merged to `main`: FAQ and pay calculator, SEO round 1, the new optional fields
+on the Add-a-crew form (`3479051`), and the rename to "US Fire Maps" plus new
+`/pay` and `/hikes` titles (`47054ec`, `61cf276`). Database changes already run
+in Supabase: `housing`, hiring-contact and social columns on `crew_submissions`
+(`handoff/crew_submissions_housing_migration_2026-11-30.sql` and
+`handoff/crew_submissions_extra_fields_2026-12-04.sql`), approve step and review
+view updated, and the email functions now send as "US Fire Maps". Search Console
+baseline is in the project doc `claude/search-console-baseline-2026-12-04.md`
+(28 clicks and about 412 impressions in 11 days; `/pay` 275 impressions at a
+1.45% click rate).
+
+- [ ] **About 2026-12-11:** re-inspect `https://usfiremaps.com/hikes` in Search
+      Console. Last crawl should be newer than Nov 1 and the user-declared
+      canonical should show the page URL instead of "None".
+- [ ] **About 2026-12-18:** export Performance (Queries, Pages, Chart) and
+      compare with the baseline above. Look at the `/pay` click rate.
+- [ ] **January:** refresh `lib/payData.js` (tables, locality %, IRP cap, review
+      date) and the expected values in `lib/pay.test.mjs`.
+- [ ] Optional, biggest traffic lever: crawlable per-state crew pages ("list of
+      hotshot crews by state" already shows at position about 10).
+- Parked, not started: tab icon and share-preview image from the Dot Flame logo
+  (`claude/logo-dot-flame.md`); show submitted notes in the crew popup and the
+  contact block when there is no contact name; old duplicate pairs Chelan HC
+  (746, 760) and Diamond Lake Crew 3 (382, 388); social profiles outside the site
+  may still say "Crew Map".
+- Done 2026-12-04: Search Console first read, thank-you emails confirmed
+  delivered in Resend, r/Wildfire and Facebook posts made (little feedback).
+
 ## Aesthetics pass: Hikes map, popup, filter panel, homepage — ✅ DONE 2026-11-06
 
 Pushed as commits `319c0a0`..`c441fcb`. All ICING, owner-requested.
@@ -22,9 +52,24 @@ Pushed as commits `319c0a0`..`c441fcb`. All ICING, owner-requested.
 - [x] **Homepage redesign:** picked from mockups. Live counts from Supabase
       (`lib/useSiteStats.js`), headline "Wildland fire crews, mapped.", About
       section kept word for word so `/#about` still works.
-- [ ] **Owner to run `hikes_remove_empty_rows_2026-11-06.sql`** in the
-      Supabase SQL editor (preview step first). Deletes the empty Crane Valley
-      and Kings River hike rows so those pins turn grey. Until then they're blue.
+- [x] **Search box** results title-case town/state too, to match the popup.
+- [x] **Empty hike rows removed:** the owner ran
+      `hikes_remove_empty_rows_2026-11-06.sql` (preview, then delete) on
+      2026-11-06. Crane Valley and Kings River (ids 11, 12) are gone and both
+      pins are grey. Verified: `hikes` has 11 rows, and only Lolo and Winema
+      are blue.
+- [x] Owner reviewed and approved all of the above on the live site.
+
+## Outreach: Reddit + Facebook — IN PROGRESS (started 2026-11-06)
+
+The project's own promotion, separate from the paused research into crews'
+Instagram/Facebook links. Owner-run.
+
+- [x] Update posted to r/Wildfire (owner, 2026-11-06).
+- [x] Posts to a few Facebook groups (owner, shortly after). Little feedback.
+- [ ] Afterwards: check whether submissions or traffic moved (Vercel
+      Analytics, `crew_submissions`). This is what the analytics were added
+      for: telling "nobody saw it" apart from "saw it and didn't bother."
 
 ## Atlas id churn + the ~14 missing crews — ✅ DONE 2026-09-18 (verified in Supabase)
 

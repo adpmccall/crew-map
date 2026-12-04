@@ -1,0 +1,72 @@
+<title>Home Page Pay and FAQ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: mock of the usfiremaps.com home page. Four existing tiles, then the Pay Calculator card (left) beside the wider Fire Job FAQ band (right). Matches the site's system font, black text, and red accent. Single look on purpose. */
+:root {
+  --bg: #ffffff; --fg: #111111; --muted: #5b5b5b; --line: #e4e4e4; --red: #b91c1c; --red-soft: #fbeaea; --ink: #111111; --gold: #d99a0b; --paper: #f6f4ef;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font); line-height: 1.5; font-size: 16px;
+  padding-block: 24px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.page { max-width: 880px; margin: 0 auto; }
+.mock { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 8px; margin-bottom: 4px; }
+a { color: inherit; text-decoration: none; }
+a:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+p { margin: 0; }
+.tile { display: grid; grid-template-columns: 130px minmax(0,1fr); gap: 16px; padding: 26px 4px; border-bottom: 1px solid var(--line); }
+.tile:hover h3, .tile:focus-visible h3 { text-decoration: underline; }
+.stat b { display: block; font-size: 34px; font-weight: 800; color: var(--red); line-height: 1; }
+.stat span { font-size: 12.5px; color: var(--muted); }
+.eyebrow { font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--red); }
+.tile h3 { margin: 2px 0 4px; font-size: 20px; }
+.tile p { margin-bottom: 6px; font-size: 14.5px; color: var(--muted); max-width: 62ch; }
+.cta { font-size: 14px; font-weight: 700; }
+@media (max-width: 520px) { .tile { grid-template-columns: 90px minmax(0,1fr); } }
+
+.row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 14px; margin-top: 26px; align-items: stretch; }
+@media (max-width: 760px) { .row { grid-template-columns: minmax(0, 1fr); } }
+.card { display: flex; flex-direction: column; gap: 10px; padding: 22px; border-radius: 6px; min-width: 0; transition: transform .12s, box-shadow .12s; }
+.card h3 { margin: 0; font-size: 22px; line-height: 1.15; }
+.card p { font-size: 14.5px; max-width: 48ch; }
+.card .cta { margin-top: auto; }
+.card:hover, .card:focus-visible { transform: translate(-2px,-2px); }
+.pay { background: var(--paper); border: 2px solid var(--ink); }
+.pay p { color: var(--muted); }
+.pay:hover, .pay:focus-visible { box-shadow: 4px 4px 0 var(--ink); }
+.viz { display: flex; height: 16px; border-radius: 3px; overflow: hidden; border: 2px solid var(--ink); background: #fff; }
+.viz i { display: block; height: 100%; } .viz .a { width: 46%; background: var(--ink); } .viz .b { width: 28%; background: var(--red); } .viz .c { width: 16%; background: var(--gold); }
+.faq { background: var(--red-soft); border: 2px solid var(--red); }
+.faq p { color: var(--muted); }
+.faq:hover, .faq:focus-visible { box-shadow: 4px 4px 0 var(--red); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips span { background: #fff; border: 1px solid #e8caca; border-radius: 999px; padding: 6px 12px; font-size: 13.5px; }
+.note { margin-top: 24px; font-size: 13px; color: var(--muted); max-width: 70ch; }
+</style>
+<div class="page">
+  <div class="mock">Mock of the home page with the Fire Season Pay Calculator and Fire Job FAQ added</div>
+
+  <a class="tile" href="https://usfiremaps.com/map"><div class="stat"><b>870</b><span>crews mapped</span></div><div><div class="eyebrow">The map</div><h3>Find crews</h3><p>Every crew we know about, on one map. Filter by state, agency, crew type or Forest Service region.</p><span class="cta">Open the map →</span></div></a>
+  <a class="tile" href="https://usfiremaps.com/map?hiring=1"><div class="stat"><b>—</b><span>open postings</span></div><div><div class="eyebrow">Hiring</div><h3>See what's open</h3><p>Open federal fire jobs from USAJOBS, refreshed every day.</p><span class="cta">See open jobs →</span></div></a>
+  <a class="tile" href="https://usfiremaps.com/submit"><div class="stat"><b>+</b><span>add to it</span></div><div><div class="eyebrow">Add to it</div><h3>Submit a crew</h3><p>Plenty of crews aren't on here yet. If you know one that's missing, add it.</p><span class="cta">Add a crew →</span></div></a>
+  <a class="tile" href="https://usfiremaps.com/hikes"><div class="stat"><b>—</b><span>hikes on file</span></div><div><div class="eyebrow">Hotshot crews</div><h3>Crew PT hikes</h3><p>Every hotshot crew has a signature conditioning hike. See the ones we know about.</p><span class="cta">See the hikes →</span></div></a>
+
+  <div class="row">
+    <a class="card pay" href="https://usfiremaps.com/pay">
+      <div class="eyebrow">The pay</div>
+      <h3>Fire Season Pay Calculator</h3>
+      <div class="viz" aria-hidden="true"><i class="a"></i><i class="b"></i><i class="c"></i></div>
+      <p>Pick your grade, step, and locality, then add overtime, hazard pay, and assignment days. Grades 3 to 12, 58 pay areas.</p>
+      <span class="cta">Open the pay calculator →</span>
+    </a>
+    <a class="card faq" href="https://usfiremaps.com/faq">
+      <div class="eyebrow">Getting hired</div>
+      <h3>Fire Job FAQ</h3>
+      <p>What the work is like, what it pays, who qualifies, and how hiring works. 33 plain answers.</p>
+      <div class="chips" aria-hidden="true"><span>When should I apply?</span><span>What is the pack test?</span><span>Where will I live?</span><span>Do veterans get preference?</span></div>
+      <span class="cta">Read the FAQ →</span>
+    </a>
+  </div>
+  <p class="note">The two cards sit after the four existing tiles. On phones they stack. They link to /pay and /faq.</p>
+</div>

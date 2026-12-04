@@ -1,0 +1,302 @@
+<title>Fire Season Pay Calculator</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: inputs panel left, live result panel right; stacks to one column on phones. Utilitarian tool, ember accent on a cool neutral ground. */
+:root {
+  --bg: #f3f5f3;
+  --surface: #ffffff;
+  --fg: #18211d;
+  --muted: #55625b;
+  --line: #d9dfdb;
+  --accent: #b83f14;
+  --accent-fg: #ffffff;
+  --c-base: #2f6b57;
+  --c-ot: #b83f14;
+  --c-haz: #c98a0b;
+  --c-irp: #3f5a9c;
+  --note-bg: #eef1ee;
+  --font-head: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111613; --surface: #1a211d; --fg: #e8eee9; --muted: #a2b0a7; --line: #2d3832;
+    --accent: #f08a5d; --accent-fg: #1a0d06;
+    --c-base: #52a688; --c-ot: #f08a5d; --c-haz: #e3b04b; --c-irp: #8ea6e6; --note-bg: #19201c;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111613; --surface: #1a211d; --fg: #e8eee9; --muted: #a2b0a7; --line: #2d3832;
+  --accent: #f08a5d; --accent-fg: #1a0d06;
+  --c-base: #52a688; --c-ot: #f08a5d; --c-haz: #e3b04b; --c-irp: #8ea6e6; --note-bg: #19201c;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.55;
+  padding-block: 28px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+h1, h2 { font-family: var(--font-head); text-wrap: balance; margin: 0; }
+h1 { font-size: 1.9rem; line-height: 1.15; }
+h2 { font-size: 1.05rem; }
+.lede { color: var(--muted); max-width: 65ch; margin: 6px 0 0; }
+.grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 20px; align-items: start; }
+@media (max-width: 760px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.row { display: flex; gap: 12px; }
+.row > .field { flex: 1; min-width: 0; }
+label, .lbl { font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.val { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--fg); text-transform: none; letter-spacing: 0; }
+.lblrow { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+select { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); width: 100%; }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+select:focus-visible, input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.hint { font-size: 0.8rem; color: var(--muted); margin: 0; }
+.presets { display: flex; flex-wrap: wrap; gap: 8px; }
+button.pre { font: inherit; font-size: 0.82rem; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; }
+button.pre:hover { border-color: var(--accent); }
+button.pre[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.total { display: flex; flex-direction: column; gap: 2px; }
+.total .big { font-family: var(--font-head); font-size: 2.5rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.total .sub { color: var(--muted); font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+.loc { border: 1px solid var(--line); background: var(--note-bg); border-radius: 8px; padding: 10px 12px; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+.bar { display: flex; height: 18px; border-radius: 4px; overflow: hidden; background: var(--line); }
+.bar span { display: block; height: 100%; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 500; }
+td.num { text-align: right; white-space: nowrap; font-weight: 600; }
+td.how { color: var(--muted); font-size: 0.82rem; }
+.how { color: var(--muted); font-size: 0.82rem; }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 8px; }
+.tablewrap { overflow-x: auto; }
+.notes { background: var(--note-bg); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+.notes ul { margin: 0; padding-left: 1.15rem; display: flex; flex-direction: column; gap: 6px; font-size: 0.88rem; }
+.notes a, .next a { color: var(--accent); }
+.next { font-size: 0.95rem; margin: 0; }
+.foot { color: var(--muted); font-size: 0.8rem; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Fire Season Pay Calculator</h1>
+    <p class="lede">Estimate what a federal wildland firefighter season could pay in gross dollars, based on grade, locality, overtime hours, time receiving hazard pay, and incident assignments. Example values are loaded so you can see how it works; change anything.</p>
+  </header>
+
+  <div class="grid">
+    <section class="panel" aria-label="Inputs">
+      <h2>Your season</h2>
+      <div class="field">
+        <label for="loc">Locality pay area</label>
+        <select id="loc"></select>
+        <p class="hint">Pick the area that covers the duty station in the job posting. Locality pay is added on top of the base rate and ranges from 17% to 46% depending on the area.</p>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="grade">Grade</label>
+          <select id="grade"></select>
+        </div>
+        <div class="field">
+          <label for="step">Step</label>
+          <select id="step"></select>
+        </div>
+      </div>
+      <p class="hint">Postings often say GS-4, but wildland firefighters are paid from the GW table, which uses the same grade numbers. <span id="rateHint"></span></p>
+
+      <div class="field">
+        <div class="lblrow"><label for="weeks">Season length</label><span class="val" id="weeksOut"></span></div>
+        <input type="range" id="weeks" min="8" max="52" step="1" value="26">
+        <p class="hint">Weeks at 40 base hours. Seasonal appointments often run about six months, and some positions work year round.</p>
+      </div>
+
+      <div class="field">
+        <div class="lblrow"><label for="ot">Overtime hours</label><span class="val" id="otOut"></span></div>
+        <input type="range" id="ot" min="0" max="1400" step="25" value="700">
+        <div class="presets" id="otPresets" role="group" aria-label="Overtime presets">
+          <button class="pre" type="button" data-v="400">Light: 400</button>
+          <button class="pre" type="button" data-v="700">Typical: 700</button>
+          <button class="pre" type="button" data-v="1000">Heavy: 1,000</button>
+        </div>
+        <p class="hint">Reported season totals vary widely by crew and fire year. Ask the crew you are applying to what their recent seasons looked like.</p>
+      </div>
+
+      <div class="field">
+        <div class="lblrow"><label for="haz">Percentage of time receiving hazard pay</label><span class="val" id="hazOut"></span></div>
+        <input type="range" id="haz" min="0" max="100" step="5" value="60">
+        <p class="hint">Share of all hours that qualify for hazard pay, such as time on a wildfire fireline or prescribed fire during ignition and holding.</p>
+      </div>
+
+      <div class="field">
+        <div class="lblrow"><label for="irp">Incident assignment days</label><span class="val" id="irpOut"></span></div>
+        <input type="range" id="irp" min="0" max="90" step="1" value="28">
+        <p class="hint">Days away overnight on a qualifying incident assignment. Two 14-day assignments is 28.</p>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Estimate" aria-live="polite">
+      <div class="total">
+        <span class="lbl">Estimated gross pay</span>
+        <span class="big" id="total"></span>
+        <span class="sub" id="sub"></span>
+      </div>
+      <div class="loc" id="locNote"></div>
+      <div class="bar" id="bar" role="img" aria-label="Share of pay by source"></div>
+      <div class="tablewrap">
+        <table>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <p class="next">Want to see who is hiring near you? <a href="https://usfiremaps.com/map?hiring=1" target="_blank" rel="noopener">Open jobs on the map</a>. Questions about how the job works? <a href="https://usfiremaps.com/faq" target="_blank" rel="noopener">Read the FAQ</a>.</p>
+
+  <section class="notes" aria-label="Assumptions and sources">
+    <h2>What this includes and leaves out</h2>
+    <ul>
+      <li>Uses the 2026 wildland firefighter (GW) special base rates, grades 3 to 12, with the locality percentage for the area you pick. Rates for areas other than Rest of U.S. are calculated from OPM's Rest of U.S. table and can differ from OPM's published table by a few cents.</li>
+      <li>Locality is set by the duty station. Remote or detailed work can differ, and OPM's rules define which counties fall in each area (5 CFR 591.205).</li>
+      <li>Overtime is 1.5 times the basic hourly rate, limited to a cap equal to 1.5 times the GS-10 step 1 special base rate in that locality, which is how the OPM table computes it for FLSA-exempt employees. Wage-grade and other FLSA non-exempt positions are calculated differently.</li>
+      <li>Hazard pay is 25 percent of the basic hourly rate for qualifying hours. Prescribed fire ignition and holding became eligible under a rule OPM finalized in August 2026, with preparation work excluded.</li>
+      <li>Incident Response Premium Pay is 4.5 times the basic hourly rate per qualifying day, with no partial days, and is limited by a per-day rate ceiling (the GW-10 step 10 rate) and an annual cap. The $9,000 annual cap shown is the 2025 figure in the Interior guide, so confirm the current year. Scaling the rate ceiling by locality is an assumption.</li>
+      <li>Left out: taxes, night and Sunday differentials, standby, retention pay, and benefits. Seasonal appointment hour limits, if any, are set in each job posting.</li>
+      <li>Sources: <a href="https://www.opm.gov/policy-data-oversight/pay-leave/salaries-wages/salary-tables/26Tables/html/RUS%20%28GW%29_h.aspx" target="_blank" rel="noopener">OPM 2026 RUS (GW) hourly table</a>, <a href="https://www.opm.gov/policy-data-oversight/pay-leave/salaries-wages/2026/wildland-firefighter/" target="_blank" rel="noopener">OPM 2026 wildland firefighter tables</a> (locality tables), a <a href="https://fedpayscale.org/gs/locality/" target="_blank" rel="noopener">locality percentage list</a> checked against OPM for Rest of U.S., Denver, and the 17.06 to 46.34 percent range, <a href="https://www.bia.gov/sites/default/files/media_document/attachment-irp_doi_guide_final_draft_june_2025_section508.pdf" target="_blank" rel="noopener">Interior Incident Response Premium Pay guide</a>.</li>
+    </ul>
+    <p class="foot">Last reviewed November 20, 2026. This is an estimate, not an offer or an official pay statement. Confirm against the job posting and with the hiring agency.</p>
+  </section>
+</div>
+
+<script>
+// RUS (GW) 2026 hourly basic rates, grades 3-12, steps 1-10 (OPM, locality 17.06%)
+var RATES = {
+  3: [21.14,21.84,22.55,23.25,23.96,24.66,25.37,26.07,26.78,27.48],
+  4: [23.20,23.98,24.75,25.52,26.30,27.07,27.84,28.62,29.39,30.17],
+  5: [25.37,26.22,27.07,27.91,28.76,29.60,30.45,31.30,32.14,32.99],
+  6: [27.63,28.55,29.47,30.40,31.32,32.24,33.16,34.08,35.00,35.92],
+  7: [29.98,30.98,31.98,32.98,33.98,34.98,35.98,36.98,37.98,38.98],
+  8: [32.40,33.48,34.56,35.64,36.72,37.80,38.88,39.96,41.04,42.12],
+  9: [34.90,36.06,37.23,38.39,39.55,40.72,41.88,43.04,44.21,45.37],
+  10: [37.45,38.70,39.95,41.20,42.45,43.69,44.94,46.19,47.44,48.69],
+  11: [40.08,41.41,42.75,44.09,45.42,46.76,48.09,49.43,50.77,52.10],
+  12: [46.75,48.31,49.86,51.42,52.98,54.54,56.10,57.66,59.22,60.77]
+};
+var RUS_PCT = 17.06;
+// 2026 locality pay areas (percent). Rest of U.S. first, then alphabetical.
+var LOCALITIES = [
+  ["Rest of United States", 17.06],
+  ["Albany-Schenectady, NY-MA", 20.77], ["Albuquerque-Santa Fe-Las Vegas, NM", 18.33], ["Atlanta-Athens-Clarke County-Sandy Springs, GA-AL", 23.79],
+  ["Austin-Round Rock-Georgetown, TX", 20.35], ["Birmingham-Hoover-Talladega, AL", 18.24], ["Boston-Worcester-Providence, MA-RI-NH-CT-ME-VT", 32.58],
+  ["Buffalo-Cheektowaga-Olean, NY", 22.41], ["Burlington-South Burlington-Barre, VT", 19.45], ["Charlotte-Concord, NC-SC", 19.67],
+  ["Chicago-Naperville, IL-IN-WI", 30.86], ["Cincinnati-Wilmington-Maysville, OH-KY-IN", 21.93], ["Cleveland-Akron-Canton, OH-PA", 22.23],
+  ["Colorado Springs, CO", 20.15], ["Columbus-Marion-Zanesville, OH", 22.15], ["Corpus Christi-Kingsville-Alice, TX", 17.63],
+  ["Dallas-Fort Worth, TX-OK", 27.26], ["Davenport-Moline, IA-IL", 18.93], ["Dayton-Springfield-Kettering, OH", 21.42],
+  ["Denver-Aurora, CO", 30.52], ["Des Moines-Ames-West Des Moines, IA", 18.01], ["Detroit-Warren-Ann Arbor, MI", 29.12],
+  ["Fresno-Madera-Hanford, CA", 17.65], ["Harrisburg-Lebanon, PA", 19.43], ["Hartford-East Hartford, CT-MA", 32.08],
+  ["Houston-The Woodlands, TX", 35.00], ["Huntsville-Decatur, AL-TN", 21.91], ["Indianapolis-Carmel-Muncie, IN", 18.15],
+  ["Kansas City-Overland Park-Kansas City, MO-KS", 18.97], ["Laredo, TX", 21.59], ["Las Vegas-Henderson, NV-AZ", 19.57],
+  ["Los Angeles-Long Beach, CA", 36.47], ["Miami-Port St. Lucie-Fort Lauderdale, FL", 24.67], ["Milwaukee-Racine-Waukesha, WI", 22.42],
+  ["Minneapolis-St. Paul, MN-WI", 27.62], ["New York-Newark, NY-NJ-CT-PA", 37.95], ["Omaha-Council Bluffs-Fremont, NE-IA", 18.23],
+  ["Palm Bay-Melbourne-Titusville, FL", 17.93], ["Philadelphia-Reading-Camden, PA-NJ-DE-MD", 28.99], ["Phoenix-Mesa, AZ", 22.45],
+  ["Pittsburgh-New Castle-Weirton, PA-OH-WV", 21.03], ["Portland-Vancouver-Salem, OR-WA", 26.13], ["Raleigh-Durham-Cary, NC", 22.24],
+  ["Reno-Fernley, NV", 17.52], ["Richmond, VA", 22.28], ["Rochester-Batavia-Seneca Falls, NY", 17.88],
+  ["Sacramento-Roseville, CA-NV", 29.76], ["San Antonio-New Braunfels-Pearsall, TX", 18.78], ["San Diego-Chula Vista-Carlsbad, CA", 33.72],
+  ["San Jose-San Francisco-Oakland, CA", 46.34], ["Seattle-Tacoma, WA", 31.57], ["Spokane-Spokane Valley-Coeur d'Alene, WA-ID", 17.67],
+  ["St. Louis-St. Charles-Farmington, MO-IL", 20.03], ["State of Alaska", 32.36], ["State of Hawaii", 22.21], ["Tucson-Nogales, AZ", 19.28],
+  ["Virginia Beach-Norfolk, VA-NC", 18.80], ["Washington-Baltimore-Arlington, DC-MD-VA-WV-PA", 33.94]
+];
+var IRP_ANNUAL_CAP = 9000;   // 2025 figure; verify current year
+
+function r2(x) { return Math.round(x * 100 + 1e-7) / 100; }
+
+// ESTIMATE-START
+// Locality rate = RUS rate scaled by (1 + locality) / (1 + RUS locality), rounded to cents.
+// OT cap = 1.5 x GS-10 step 1 in the locality; IRP rate ceiling = GS-10 step 10 in the locality.
+function estimate(i) {
+  var f = (1 + i.pct / 100) / (1 + RUS_PCT / 100);
+  var b = r2(RATES[i.grade][i.step - 1] * f);
+  var otCap = r2(r2(RATES[10][0] * f) * 1.5);
+  var irpCeil = r2(RATES[10][9] * f);
+  var baseHours = i.weeks * 40;
+  var base = baseHours * b;
+  var otRate = Math.max(b, Math.min(r2(b * 1.5), otCap));
+  var ot = i.ot * otRate;
+  var firelineHours = (baseHours + i.ot) * (i.haz / 100);
+  var hazard = firelineHours * b * 0.25;
+  var irpDaily = 4.5 * Math.min(b, irpCeil);
+  var irpRaw = i.irp * irpDaily;
+  var irp = Math.min(irpRaw, IRP_ANNUAL_CAP);
+  var total = base + ot + hazard + irp;
+  return { b: b, otCap: otCap, baseHours: baseHours, base: base, otRate: otRate, ot: ot, firelineHours: firelineHours,
+           hazard: hazard, irpDaily: irpDaily, irp: irp, irpCapped: irpRaw > IRP_ANNUAL_CAP, total: total };
+}
+// ESTIMATE-END
+
+function $(id) { return document.getElementById(id); }
+function usd(n) { return "$" + Math.round(n).toLocaleString("en-US"); }
+function usd2(n) { return "$" + n.toFixed(2); }
+
+var locSel = $("loc"), gradeSel = $("grade"), stepSel = $("step");
+LOCALITIES.forEach(function (l, idx) {
+  var o = document.createElement("option"); o.value = idx;
+  o.textContent = (idx === 0 ? "Rest of U.S. (default)" : l[0]) + " (" + l[1].toFixed(2) + "%)";
+  locSel.appendChild(o);
+});
+Object.keys(RATES).forEach(function (g) {
+  var o = document.createElement("option"); o.value = g; o.textContent = "Grade " + g; gradeSel.appendChild(o);
+});
+for (var s = 1; s <= 10; s++) { var o = document.createElement("option"); o.value = s; o.textContent = "Step " + s; stepSel.appendChild(o); }
+gradeSel.value = "4"; stepSel.value = "1"; locSel.value = "0";
+
+function read() {
+  var l = LOCALITIES[+locSel.value];
+  return { pct: l[1], locName: l[0], grade: +gradeSel.value, step: +stepSel.value, weeks: +$("weeks").value, ot: +$("ot").value, haz: +$("haz").value, irp: +$("irp").value };
+}
+
+function render() {
+  var i = read(), r = estimate(i);
+  var rus = estimate({ pct: RUS_PCT, grade: i.grade, step: i.step, weeks: i.weeks, ot: i.ot, haz: i.haz, irp: i.irp });
+  $("weeksOut").textContent = i.weeks + " weeks";
+  $("otOut").textContent = i.ot.toLocaleString("en-US") + " hrs";
+  $("hazOut").textContent = i.haz + "%";
+  $("irpOut").textContent = i.irp + " days";
+  $("rateHint").textContent = "Basic rate " + usd2(r.b) + "/hr. Overtime " + usd2(r.otRate) + "/hr.";
+  $("total").textContent = usd(r.total);
+  var months = i.weeks / 4.345;
+  $("sub").textContent = "About " + usd(r.total / months) + " per month, " + usd2(r.total / (r.baseHours + i.ot)) + " per hour worked.";
+  var diff = r.total - rus.total;
+  $("locNote").textContent = i.pct === RUS_PCT
+    ? "Rest of U.S. locality (" + i.pct.toFixed(2) + "%). Most other areas pay more, so check your duty station's area."
+    : i.locName + " adds " + i.pct.toFixed(2) + "% locality pay. That is about " + usd(diff) + " more per season than the same job in the Rest of U.S. area (" + RUS_PCT.toFixed(2) + "%).";
+
+  var parts = [
+    { name: "Base pay", v: r.base, c: "var(--c-base)", how: r.baseHours + " hrs at " + usd2(r.b) },
+    { name: "Overtime", v: r.ot, c: "var(--c-ot)", how: i.ot.toLocaleString("en-US") + " hrs at " + usd2(r.otRate) + (r.otRate < r.b * 1.5 - 0.005 && r.otRate >= r.otCap - 0.005 ? " (capped)" : "") },
+    { name: "Hazard pay", v: r.hazard, c: "var(--c-haz)", how: Math.round(r.firelineHours).toLocaleString("en-US") + " hazard pay hrs at 25% of " + usd2(r.b) },
+    { name: "Incident premium", v: r.irp, c: "var(--c-irp)", how: i.irp + " days at " + usd2(r.irpDaily) + (r.irpCapped ? ", limited by annual cap" : "") }
+  ];
+  $("bar").innerHTML = parts.map(function (p) {
+    var w = r.total > 0 ? (p.v / r.total * 100) : 0;
+    return '<span style="width:' + w + '%;background:' + p.c + '"></span>';
+  }).join("");
+  $("rows").innerHTML = parts.map(function (p) {
+    return '<tr><th scope="row"><span class="sw" style="background:' + p.c + '"></span>' + p.name +
+      '<div class="how">' + p.how + '</div></th><td class="num">' + usd(p.v) + '</td></tr>';
+  }).join("");
+
+  var pres = document.querySelectorAll("#otPresets .pre");
+  Array.prototype.forEach.call(pres, function (b) { b.setAttribute("aria-pressed", String(+b.dataset.v === i.ot)); });
+}
+
+["loc", "grade", "step", "weeks", "ot", "haz", "irp"].forEach(function (id) { $(id).addEventListener("input", render); });
+Array.prototype.forEach.call(document.querySelectorAll("#otPresets .pre"), function (b) {
+  b.addEventListener("click", function () { $("ot").value = b.dataset.v; render(); });
+});
+render();
+</script>
