@@ -1,4 +1,4 @@
-# ARCHITECTURE.md — Crew Map
+# ARCHITECTURE.md — US Fire Maps
 
 Single source of truth for the build. If this and the code/data disagree, fix
 one of them on purpose. (CLAUDE.md = how to work; this file = what we're building.)

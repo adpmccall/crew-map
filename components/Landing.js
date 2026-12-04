@@ -102,7 +102,7 @@ export default function Landing({ payAreas, faqCount }) {
       <nav className={styles.nav}>
         <span className={styles.brand}>
           <span className={styles.brandDot} aria-hidden="true" />
-          Crew Map
+          US Fire Maps
         </span>
         <div className={styles.navLinks}>
           <Link href="/map">Map</Link>

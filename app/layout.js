@@ -23,7 +23,7 @@ export const metadata = {
   // so a preview shared from the site could point at the .vercel.app host
   // instead of the real domain.
   metadataBase: new URL("https://usfiremaps.com"),
-  title: "Crew Map",
+  title: "US Fire Maps",
   description:
     "Interactive map of US wildland fire crews — Forest Service, BLM, NPS, " +
     "tribal, state, county and local agencies",

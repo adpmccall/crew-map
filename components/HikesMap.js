@@ -232,7 +232,7 @@ export default function HikesMap() {
     <div className="map-wrapper">
       <div className="hikes-topbar">
         <Link href="/" className="hikes-back-link">
-          ← Crew Map
+          ← US Fire Maps
         </Link>
         <h1 className="hikes-title">Hotshot Crew Hikes</h1>
       </div>

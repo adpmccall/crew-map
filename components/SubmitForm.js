@@ -127,7 +127,7 @@ export default function SubmitForm() {
   useEffect(() => {
     if (mode !== "correction") return;
     const previous = document.title;
-    document.title = "Report a correction · Crew Map";
+    document.title = "Report a correction · US Fire Maps";
     return () => {
       document.title = previous;
     };

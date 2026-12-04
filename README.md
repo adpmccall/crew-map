@@ -1,4 +1,4 @@
-# Crew Map
+# US Fire Maps
 
 Interactive map of US wildland fire crews — Forest Service, BLM, NPS, tribal,
 state, county and local agencies. The map is the landing page:

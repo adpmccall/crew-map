@@ -11,7 +11,7 @@
 import Link from "next/link";
 
 export const metadata = {
-  title: "Page not found · Crew Map",
+  title: "Page not found · US Fire Maps",
 };
 
 export default function NotFound() {
