@@ -14,7 +14,7 @@
 --        updates.usfiremaps.com if you'd rather leave the root domain's DNS alone.
 --     2. Add the SPF/DKIM TXT records Resend gives you, wherever the domain's DNS
 --        is managed. usfiremaps.com has no other mail configured today (the real
---        inbox, usfiremaps@gmail.com, is a different domain) — clean addition.
+--        inbox, you@example.com, is a different domain) — clean addition.
 --     3. Wait for Resend to mark the domain Verified (usually minutes).
 --     4. Change FROM_ADDRESS below to an address at your now-verified domain.
 --   Still $0 — domain verification doesn't need a paid Resend plan.
@@ -39,7 +39,7 @@
 --      resolve_correction() for a correction. Two different messages, same
 --      reasoning as the owner-alert trigger: being thanked for a new crew and
 --      being thanked for a correction are different things.
---   4. A reply_to header pointing at usfiremaps@gmail.com on every send, so
+--   4. A reply_to header pointing at you@example.com on every send, so
 --      anyone who hits "Reply" lands in the inbox you already check — not a
 --      second inbox at the FROM_ADDRESS domain (which can't even receive mail
 --      -- usfiremaps.com only has outbound sending set up, see the
@@ -124,7 +124,8 @@ begin
     body    := jsonb_build_object(
                  'from',     from_address,
                  'to',       jsonb_build_array(s.submitter_email),
-                 'reply_to', 'usfiremaps@gmail.com',
+                 -- replace with your own address before running
+                 'reply_to', 'you@example.com',
                  'subject',  subject,
                  'html',     body_html)
   );

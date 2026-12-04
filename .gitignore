@@ -74,3 +74,6 @@ Claude outputs/
 
 # Private Claude Code context (personal details, token notes) -- never commit
 CLAUDE.local.md
+
+# Handoff spreadsheets can hold private submitter emails -- never commit
+handoff/*.xlsx
