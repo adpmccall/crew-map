@@ -35,7 +35,6 @@ import {
   ZoomControl,
 } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
-import Link from "next/link";
 import { supabase } from "../lib/supabaseClient";
 import CrewPopup from "./CrewPopup";
 import HikePopup from "./HikePopup";
@@ -230,12 +229,9 @@ export default function HikesMap() {
 
   return (
     <div className="map-wrapper">
-      <div className="hikes-topbar">
-        <Link href="/" className="hikes-back-link">
-          ← US Fire Maps
-        </Link>
-        <h1 className="hikes-title">Hotshot Crew Hikes</h1>
-      </div>
+      {/* The title bar (back link + the page's H1) lives in app/hikes/page.js,
+          not here. This component only renders in the browser (ssr: false),
+          so an H1 here never reached the HTML search engines read first. */}
 
       {status === "loading" && (
         <div className="map-status">Loading hikes…</div>

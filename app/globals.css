@@ -1712,6 +1712,12 @@ body {
 /* === The standalone Hikes map's own small header + legend. Deliberately
    not a copy of the full Filters/Legend components — see HikesMap.js for
    why this page stays simpler. === */
+/* Positions the title bar (rendered by app/hikes/page.js, outside the map
+   component) over the map's top-left corner. */
+.hikes-page {
+  position: relative;
+}
+
 .hikes-topbar {
   position: absolute;
   top: 12px;

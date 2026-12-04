@@ -10,10 +10,10 @@ import PayCalculator from "../../components/PayCalculator";
 // The tab/search title says "Wildland Firefighter Pay Calculator 2026" (the
 // words people search for), while the page's own H1 stays "Fire Season Pay
 // Calculator" (SEO round 1, owner-approved text).
-const title = "Wildland Firefighter Pay Calculator 2026 · US Fire Maps";
+const title = "Wildland Firefighter Pay Calculator: 2026 GW Pay Scale · US Fire Maps";
 const description =
-  "Free wildland firefighter pay calculator. Estimate a season's pay from the " +
-  "2026 GW table: grade, step, locality, overtime, hazard pay and incident days.";
+  "Estimate wildland firefighter pay by GW grade, step and locality, with " +
+  "overtime, hazard pay and incident days. Free, built on the 2026 pay tables.";
 
 // WebApplication structured data (JSON-LD): a machine-readable note telling
 // search engines this page is a free tool. "FinanceApplication" is schema.org's
