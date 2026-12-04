@@ -24,7 +24,7 @@ const bodyFont = Figtree({ subsets: ["latin"], variable: "--font-body" });
 // Search title and H1 match the way people phrase the search ("how to get a
 // wildland fire job"); the home page card still calls it "Fire Job FAQ"
 // (SEO round 1, owner-approved text).
-const title = "How to Get a Wildland Fire Job: Plain-English FAQ · Crew Map";
+const title = "How to Get a Wildland Fire Job: Plain-English FAQ · US Fire Maps";
 const description =
   "Plain answers on getting a wildland fire job: what the work is, pay, the " +
   "pack test, who qualifies, when to apply, and how hiring works.";
@@ -33,7 +33,7 @@ export const metadata = {
   title,
   description,
   alternates: { canonical: "/faq" },
-  openGraph: { title, description, url: "/faq", siteName: "Crew Map", type: "website" },
+  openGraph: { title, description, url: "/faq", siteName: "US Fire Maps", type: "website" },
   twitter: { card: "summary", title, description },
 };
 

@@ -6,7 +6,7 @@
 import SubmitHikeForm from "../../components/SubmitHikeForm";
 
 export const metadata = {
-  title: "Add a crew's PT hike · Crew Map",
+  title: "Add a crew's PT hike · US Fire Maps",
   description:
     "Submit a hotshot crew's signature conditioning hike as a .gpx file. Reviewed before it appears on the map.",
 };

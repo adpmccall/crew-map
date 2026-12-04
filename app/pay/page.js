@@ -10,7 +10,7 @@ import PayCalculator from "../../components/PayCalculator";
 // The tab/search title says "Wildland Firefighter Pay Calculator 2026" (the
 // words people search for), while the page's own H1 stays "Fire Season Pay
 // Calculator" (SEO round 1, owner-approved text).
-const title = "Wildland Firefighter Pay Calculator 2026 · Crew Map";
+const title = "Wildland Firefighter Pay Calculator 2026 · US Fire Maps";
 const description =
   "Free wildland firefighter pay calculator. Estimate a season's pay from the " +
   "2026 GW table: grade, step, locality, overtime, hazard pay and incident days.";
@@ -36,7 +36,7 @@ export const metadata = {
   alternates: { canonical: "/pay" },
   // Open Graph and Twitter tags control how a shared link looks in Facebook,
   // Reddit, iMessage, X and so on. No image yet, so the "summary" card type.
-  openGraph: { title, description, url: "/pay", siteName: "Crew Map", type: "website" },
+  openGraph: { title, description, url: "/pay", siteName: "US Fire Maps", type: "website" },
   twitter: { card: "summary", title, description },
 };
 

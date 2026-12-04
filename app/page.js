@@ -20,10 +20,10 @@ import { FAQ_SECTIONS } from "../lib/faq";
 const PAY_AREAS = LOCALITIES.length;
 const FAQ_COUNT = FAQ_SECTIONS.reduce((sum, sec) => sum + sec.q.length, 0);
 
-// The home page title leads with the domain's name ("US Fire Maps") and the
-// three things the site covers. Other pages keep their "· Crew Map" suffix,
-// and the structured data below still names the site "Crew Map" (owner's
-// call, SEO round 1).
+// The home page title leads with the site's name ("US Fire Maps") and the
+// three things the site covers. Other pages use the "· US Fire Maps" suffix,
+// and the structured data below names the site "US Fire Maps" too (the site
+// was renamed from "Crew Map" in December 2026).
 const title = "US Fire Maps: Wildland Fire Crews, Jobs and Pay";
 // Kept in step with the on-page copy: the "free, no account" line was
 // dropped from the hero, so it goes from here too. This string isn't visible
@@ -36,7 +36,7 @@ export const metadata = {
   title,
   description,
   // Link previews (Facebook, Reddit, iMessage, X...), same pattern as /pay.
-  openGraph: { title, description, url: "/", siteName: "Crew Map", type: "website" },
+  openGraph: { title, description, url: "/", siteName: "US Fire Maps", type: "website" },
   twitter: { card: "summary", title, description },
   // Pin the canonical URL to the bare domain. www.usfiremaps.com serves the
   // same site via a redirect, so without this a search engine could index both
@@ -46,11 +46,11 @@ export const metadata = {
 };
 
 // WebSite structured data (JSON-LD): tells search engines the site's name, so
-// results can show "Crew Map" instead of the bare domain.
+// results can show "US Fire Maps" instead of the bare domain.
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "WebSite",
-  name: "Crew Map",
+  name: "US Fire Maps",
   url: "https://usfiremaps.com",
 };
 
