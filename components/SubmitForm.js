@@ -14,7 +14,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { supabase } from "../lib/supabaseClient";
-import { crewDisplayName } from "../lib/formatting";
+import { crewDisplayName, withProtocol } from "../lib/formatting";
 import {
   SUBMIT_AGENCIES,
   SUBMIT_CREW_TYPES,
@@ -40,10 +40,29 @@ const EMPTY = {
   state: "",
   town: "",
   resource: [],
+  // "" means "Not sure", which is also the default radio. It goes to the
+  // database as NULL, the same "unknown" that blank housing means on the map.
+  housing: "",
+  // The crew's public hiring contact. These are NOT the submitter's own email
+  // (submitter_email below), which stays private.
+  contact_name: "",
+  contact_role: "",
+  contact_phone: "",
+  contact_email: "",
+  instagram_url: "",
+  facebook_url: "",
   website: "",
   notes: "",
   submitter_email: "",
 };
+
+// People paste links as "instagram.com/crew" or "fs.usda.gov/crew" without the
+// https:// part. Used for the website and both social links.
+// Trim, add the protocol if it's missing, and keep blank as NULL.
+function cleanUrl(value) {
+  const v = value.trim();
+  return v ? withProtocol(v) : null;
+}
 
 export default function SubmitForm() {
   const [form, setForm] = useState(EMPTY);
@@ -243,7 +262,12 @@ export default function SubmitForm() {
     if (form.town.trim().length < 2) e.town = "Which town, or the nearest one?";
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.submitter_email.trim()))
       e.submitter_email = "We need an email that works.";
-    if (form.website && form.website.trim().length > 300) e.website = "That URL is too long.";
+    // The database caps these at 300 characters AFTER https:// is added, so
+    // check the cleaned value. Otherwise a 300-character paste would pass
+    // the input's maxLength and then fail the whole submission.
+    if ((cleanUrl(form.website) || "").length > 300) e.website = "That URL is too long.";
+    if ((cleanUrl(form.instagram_url) || "").length > 300) e.instagram_url = "That URL is too long.";
+    if ((cleanUrl(form.facebook_url) || "").length > 300) e.facebook_url = "That URL is too long.";
     if (form.notes.length > 1000) e.notes = "Keep this under 1000 characters.";
     return e;
   }
@@ -287,7 +311,16 @@ export default function SubmitForm() {
       longitude: geo.lng,
       // Comma-joined to match how `crews.resource` already stores several types.
       resource: form.resource.length ? form.resource.join(", ") : null,
-      website: form.website.trim() || null,
+      website: cleanUrl(form.website),
+      // Every field from here to notes is optional. A blank one goes in as
+      // NULL so the database never holds an empty string meaning "unknown".
+      housing: form.housing || null,
+      contact_name: form.contact_name.trim() || null,
+      contact_role: form.contact_role.trim() || null,
+      contact_phone: form.contact_phone.trim() || null,
+      contact_email: form.contact_email.trim() || null,
+      instagram_url: cleanUrl(form.instagram_url),
+      facebook_url: cleanUrl(form.facebook_url),
       notes: form.notes.trim() || null,
       submitter_email: form.submitter_email.trim(),
     });
@@ -629,6 +662,122 @@ export default function SubmitForm() {
           </div>
         </fieldset>
 
+        {/* Housing. Three radios rather than a checkbox so "we don't know"
+            is a real answer, and it's the default: a guess here would show
+            on the map as fact. */}
+        <fieldset className="submit-types">
+          <legend>
+            Does the crew provide housing? <span className="opt">optional</span>
+          </legend>
+          <div className="submit-type-grid">
+            {[
+              { label: "Yes", value: "YES" },
+              { label: "No", value: "NO" },
+              { label: "Not sure", value: "" },
+            ].map((o) => (
+              <label key={o.label} className="submit-type">
+                <input
+                  type="radio"
+                  name="housing"
+                  value={o.value}
+                  checked={form.housing === o.value}
+                  onChange={() => set("housing", o.value)}
+                />
+                <span>{o.label}</span>
+              </label>
+            ))}
+          </div>
+          <span className="submit-hint">
+            Bunkhouse, barracks, or a rental the unit provides. Fees are fine.
+            Put details like cost in the box below.
+          </span>
+        </fieldset>
+
+        {/* The crew's public hiring contact. Kept in its own box, away from
+            "Your email" at the bottom, so nobody mixes the two up: this one
+            can end up on the map, the submitter's never does. */}
+        <fieldset className="submit-types submit-fields">
+          <legend>
+            Who to contact about hiring <span className="opt">optional</span>
+          </legend>
+          <span className="submit-hint">
+            Only add contact details that are already public, like a crew web
+            page or job posting. Please don&apos;t add personal cell numbers.
+          </span>
+
+          <div className="submit-row">
+            <label>
+              <span className="label-line">Name</span>
+              <input
+                type="text"
+                value={form.contact_name}
+                maxLength={100}
+                onChange={(e) => set("contact_name", e.target.value)}
+              />
+            </label>
+            <label>
+              <span className="label-line">Title or role</span>
+              <input
+                type="text"
+                value={form.contact_role}
+                maxLength={100}
+                onChange={(e) => set("contact_role", e.target.value)}
+                placeholder="Superintendent, Captain, Recruiter"
+              />
+            </label>
+          </div>
+
+          <div className="submit-row">
+            <label>
+              <span className="label-line">Phone</span>
+              <input
+                type="tel"
+                value={form.contact_phone}
+                maxLength={40}
+                onChange={(e) => set("contact_phone", e.target.value)}
+              />
+            </label>
+            <label>
+              <span className="label-line">Email</span>
+              <input
+                type="email"
+                value={form.contact_email}
+                maxLength={200}
+                onChange={(e) => set("contact_email", e.target.value)}
+              />
+            </label>
+          </div>
+          <span className="submit-hint">
+            This is the crew&apos;s hiring contact, not you. Your own email goes
+            at the bottom of the form.
+          </span>
+        </fieldset>
+
+        <div className="submit-row">
+          <label>
+            <span className="label-line">Instagram <span className="opt">optional</span></span>
+            <input
+              type="text"
+              value={form.instagram_url}
+              maxLength={300}
+              onChange={(e) => set("instagram_url", e.target.value)}
+              placeholder="instagram.com/yourcrew"
+            />
+            {fieldErrors.instagram_url && <span className="err">{fieldErrors.instagram_url}</span>}
+          </label>
+          <label>
+            <span className="label-line">Facebook <span className="opt">optional</span></span>
+            <input
+              type="text"
+              value={form.facebook_url}
+              maxLength={300}
+              onChange={(e) => set("facebook_url", e.target.value)}
+              placeholder="facebook.com/yourcrew"
+            />
+            {fieldErrors.facebook_url && <span className="err">{fieldErrors.facebook_url}</span>}
+          </label>
+        </div>
+
         <label>
           <span className="label-line">Website <span className="opt">optional</span></span>
           <input
@@ -648,7 +797,7 @@ export default function SubmitForm() {
             value={form.notes}
             maxLength={1000}
             onChange={(e) => set("notes", e.target.value)}
-            placeholder="Housing, who to talk to about hiring, anything useful to someone thinking about this crew."
+            placeholder="What housing costs, how to apply, anything useful to someone thinking about this crew."
           />
           {fieldErrors.notes && <span className="err">{fieldErrors.notes}</span>}
         </label>
