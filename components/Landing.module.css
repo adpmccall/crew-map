@@ -280,6 +280,15 @@
 
 /* ---- Gaps ---------------------------------------------------------------- */
 
+/* "Browse crews by state", a single quiet link under the guide cards. */
+.browse {
+  margin: 14px 0 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+.browse a { color: var(--ink); }
+.browse a:hover { color: var(--accent); }
+
 .gaps {
   margin-top: 40px;
   padding: 24px 26px;

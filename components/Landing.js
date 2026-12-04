@@ -212,6 +212,12 @@ export default function Landing({ payAreas, faqCount }) {
           </Link>
         </div>
 
+        {/* One plain link to the per-state crew lists (/crews), so search
+            engines find them from the home page. Not a card on purpose. */}
+        <p className={styles.browse}>
+          <Link href="/crews">Browse crews by state →</Link>
+        </p>
+
         {/* A short version of "What it gets wrong" from the About section
             below, promoted so people see the gaps before they hit them. */}
         <section className={styles.gaps}>

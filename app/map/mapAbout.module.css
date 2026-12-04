@@ -52,6 +52,8 @@
   gap: 4px 20px;
   font-size: 14.5px;
 }
+/* Each state links to its /crews/[state] page. */
+.states a { color: #b91c1c; }
 .count {
   color: #5b5b5b;
   font-variant-numeric: tabular-nums;

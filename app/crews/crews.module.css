@@ -1,0 +1,109 @@
+/* The /crews pages (app/crews/). Same warm palette, fonts and light/dark
+   handling as /faq (app/faq/faq.module.css), so the server-rendered pages
+   read as one family. A CSS Module, so these class names can't clash with
+   the rest of the site. */
+
+.page {
+  --bg: #f7f3ec; --surface: #fffdf8; --fg: #1f1b16; --muted: #5f574b; --line: #e0d8c8;
+  --accent: #c2410c; --accent-fg: #ffffff; --accent-soft: #fde6d6;
+  --head: var(--font-head), "Trebuchet MS", sans-serif;
+  --body: var(--font-body), system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  min-height: 100vh;
+  box-sizing: border-box;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.6;
+  padding-block: 16px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+@media (prefers-color-scheme: dark) {
+  .page {
+    --bg: #17130f; --surface: #211c16; --fg: #f1ebe0; --muted: #b3a994; --line: #3a3228;
+    --accent: #f59e68; --accent-fg: #1f1006; --accent-soft: #3a2415;
+    color-scheme: dark;
+  }
+}
+.page * { box-sizing: border-box; }
+.page a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+/* Site header: name on the left, nav on the right; wraps on narrow phones. */
+.siteHeader {
+  max-width: 760px;
+  margin: 0 auto 28px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--head);
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: var(--fg);
+  text-decoration: none;
+}
+.brandDot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+.siteNav { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 15px; }
+.siteNav a { color: var(--muted); text-decoration: none; font-weight: 600; }
+.siteNav a:hover { color: var(--accent); }
+
+.main { max-width: 760px; margin: 0 auto; }
+.page h1, .page h2 { font-family: var(--head); text-wrap: balance; line-height: 1.15; margin: 0; }
+.page h1 { font-size: clamp(1.9rem, 6vw, 2.8rem); font-weight: 800; }
+
+/* "← Back to all states", sized like the back links on /faq and /pay. */
+.back { margin: 0 0 10px; font-size: 0.88rem; }
+.back a { color: var(--muted); text-decoration: none; }
+.back a:hover { color: var(--accent); }
+.lede { color: var(--muted); max-width: 62ch; margin: 12px 0 0; }
+.go { margin: 16px 0 0; }
+.go a { display: inline-block; font-weight: 600; color: var(--accent); text-decoration: none; background: var(--accent-soft); padding: 6px 12px; border-radius: 8px; }
+.go a:hover { text-decoration: underline; }
+
+/* Index: the states flow into as many columns as fit. */
+.stateList {
+  list-style: none;
+  padding: 0;
+  margin: 24px 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 6px 20px;
+}
+.stateList a { color: var(--accent); font-weight: 600; text-decoration: none; }
+.stateList a:hover { text-decoration: underline; }
+.count { color: var(--muted); font-size: 0.92em; }
+
+/* State page: one section per agency, crews stacked as cards. */
+.agency { margin-top: 32px; }
+.agency > h2 { font-size: 1.35rem; font-weight: 800; margin-bottom: 10px; }
+.crews { list-style: none; padding: 0; margin: 0; }
+.crew {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin-bottom: 8px;
+}
+.crew h3 { font-size: 1.02rem; margin: 0; line-height: 1.3; }
+.noname { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+.facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 2px 12px;
+  margin: 8px 0 0;
+  font-size: 14.5px;
+}
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; overflow-wrap: anywhere; }
+.facts a { color: var(--accent); }
+.source { display: block; font-size: 12.5px; color: var(--muted); }
