@@ -238,7 +238,7 @@ export default function CrewPopup({ crew, nearbyJobs = [], hikes = [], compact =
                   phone number invites more trust than the rest of the card,
                   so it should say where it came from and how old it is.
                   Shown ONLY for contacts that came from the Forest Service IHC
-                  directory (decided by contact_source; see
+                  directory (the contact_from_fs_ihc column; see
                   lib/contactCredit.js). DOI-directory and user-submitted
                   contacts show with no credit line. The wording is static: if
                   the directory is re-scraped, update this string too. */}

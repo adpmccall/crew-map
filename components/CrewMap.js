@@ -229,14 +229,16 @@ export default function CrewMap() {
           //
           // contact_* are the crew-leadership fields (108 hotshot crews as of
           // 2026-09-19); CrewPopup shows them when contact_name is set.
-          // contact_source is fetched ONLY so CrewPopup can decide whether the
-          // "per FS IHC directory" credit applies (lib/contactCredit.js); it is
-          // never displayed. contact_updated_at is still not fetched.
+          // contact_from_fs_ihc (yes/no) decides whether CrewPopup shows the
+          // "per FS IHC directory" credit (lib/contactCredit.js).
+          // contact_source and contact_updated_at are deliberately NOT
+          // fetched: they are internal provenance, and contact_source holds
+          // reviewers' notes that every visitor's browser would download.
           // instagram_url/facebook_url added 2026-11-03 — same lesson as the
           // comment above about contact_*: a column CrewPopup reads has to
           // be named here explicitly or it arrives as `undefined` and the
           // UI silently never shows it.
-          "id, region, forest, district, town, state, resource, housing, notes, website, instagram_url, facebook_url, latitude, longitude, crew_name, photo_url, agency, contact_name, contact_role, contact_phone, contact_email, contact_source"
+          "id, region, forest, district, town, state, resource, housing, notes, website, instagram_url, facebook_url, latitude, longitude, crew_name, photo_url, agency, contact_name, contact_role, contact_phone, contact_email, contact_from_fs_ihc"
         )
         .not("latitude", "is", null)
         .not("longitude", "is", null);
