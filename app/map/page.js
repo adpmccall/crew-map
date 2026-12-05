@@ -10,6 +10,7 @@
 // The map itself is untouched and still fills the screen; this sits under it.
 
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import styles from "./mapAbout.module.css";
 import { getCrewStates } from "../../lib/crewStates";
 
@@ -67,9 +68,12 @@ export default async function MapPage() {
             <>
               <h2>States and territories with crews on the map</h2>
               <ul className={styles.states}>
+                {/* Each state links to its plain-text crew list at
+                    /crews/[state], so search engines can find those pages. */}
                 {states.map((s) => (
-                  <li key={s.name}>
-                    {s.name} <span className={styles.count}>({s.count})</span>
+                  <li key={s.slug}>
+                    <Link href={`/crews/${s.slug}`}>{s.name}</Link>{" "}
+                    <span className={styles.count}>({s.count})</span>
                   </li>
                 ))}
               </ul>

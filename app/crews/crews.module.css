@@ -1,0 +1,169 @@
+/* The /crews pages (app/crews/). Most of the look comes straight from the
+   home page's stylesheet (components/Landing.module.css): the page, nav,
+   footer, title, lede, red button and row styles are used as-is. This file
+   only adds what the crews pages need on top, and it uses the home page's
+   color variables (--accent, --ink, --muted, --line, set on Landing's
+   .page) rather than its own colors, so the two can't drift apart. Like the
+   home page, there is no separate dark theme. */
+
+/* Space above the title, matching the home page hero's top padding. */
+.intro { padding: 40px 0 28px; }
+@media (max-width: 760px) {
+  .intro { padding: 24px 0 20px; }
+}
+
+/* "← Back to all states", in the nav's link style. */
+.back { margin: 0 0 12px; font-size: 14px; }
+.back a { color: var(--muted); text-decoration: none; }
+.back a:hover { color: var(--accent); }
+
+/* Buttons sit in a row and wrap on phones. The primary one is Landing's .cta. */
+.actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+
+/* The secondary button: same shape and size as the red .cta, outlined. */
+.secondary {
+  display: inline-block;
+  padding: 12px 22px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 15px;
+  text-decoration: none;
+}
+.secondary:hover { background: #fbeaea; }
+
+.after { margin-top: 32px; }
+
+/* ---- Index: the states flow into as many columns as fit ------------------ */
+
+.stateList {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 32px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0 24px;
+  border-top: 1px solid var(--line);
+}
+.stateList li { border-bottom: 1px solid var(--line); }
+.stateList a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  /* border-box: the home stylesheet doesn't set it, and without it the
+     padding is added ON TOP of min-height. */
+  box-sizing: border-box;
+  min-height: 48px; /* comfortable tap target (44px minimum) */
+  padding: 10px 4px;
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+.stateList a:hover { color: var(--accent); background: #fff; }
+.count {
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- State page: one collapsible row per agency -------------------------- */
+/* Built on Landing's .rows (the divider above the first row). Each agency is a
+   native <details>: it opens and closes without JavaScript, and the crews
+   inside are in the page's HTML either way. */
+
+.agency { border-bottom: 1px solid var(--line); }
+
+.agency summary {
+  list-style: none; /* hide the browser's own triangle... */
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box; /* see .stateList a */
+  min-height: 56px; /* well over the 44px tap-target minimum */
+  padding: 12px 4px;
+}
+.agency summary::-webkit-details-marker { display: none; } /* ...in Safari too */
+.agency summary:hover { background: #fff; }
+.agency summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* The agency name uses Landing's .rowTitle; drop its top/bottom margins here. */
+.agencyName { margin: 0 !important; flex: 1; min-width: 0; }
+
+/* A chevron drawn with two borders, pointing down; it flips up when open. */
+.chevron {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: translateY(-3px) rotate(45deg);
+  transition: transform 0.15s;
+}
+.agency[open] .chevron { transform: translateY(2px) rotate(225deg); }
+
+.crews { list-style: none; padding: 0 0 18px; margin: 0; }
+
+/* One crew: a white card like the home page's stat boxes. */
+.crew {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 18px;
+  margin-bottom: 10px;
+}
+.crew h3 { font-size: 17px; margin: 0; line-height: 1.3; }
+
+/* A crew with a logo: text column on the left, logo on the right. */
+.withLogo { display: flex; gap: 16px; }
+/* min-width: 0 lets the text column shrink beside the logo instead of
+   pushing it off the card; long URLs and emails then wrap (see .facts dd). */
+.crewText { flex: 1; min-width: 0; }
+/* The logo's column runs the full height of the card. Two invisible spacers,
+   one above and one below the logo, split the spare height equally, which
+   centers it. The top one may grow to 40px at most, so on a very tall card
+   (a long contact block on a phone) the logo stays near the top instead of
+   drifting down to the middle. */
+.logoCol { flex: none; display: flex; flex-direction: column; }
+.logoCol::before,
+.logoCol::after { content: ""; flex: 1 1 0; }
+.logoCol::before { max-height: 40px; }
+
+/* Fixed rounded square: 120px, or 88px on phones. The light grey background
+   keeps logos with transparent or white edges visible on the white card. */
+.logoBox {
+  flex: none;
+  width: 120px;
+  height: 120px;
+  border-radius: 12px;
+  background: #f1f0ee;
+  overflow: hidden;
+  display: flex;
+}
+.logoBox img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain; /* never crop a logo, wide ones included */
+}
+@media (max-width: 760px) {
+  .withLogo { gap: 12px; }
+  .logoBox { width: 88px; height: 88px; border-radius: 10px; }
+}
+.noname { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+.facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 3px 14px;
+  margin: 10px 0 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; overflow-wrap: anywhere; }
+.facts a { color: var(--accent); }
+.source { display: block; font-size: 12.5px; color: var(--muted); }
