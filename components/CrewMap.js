@@ -17,6 +17,7 @@ import {
   Popup,
   ZoomControl,
 } from "react-leaflet";
+import { useSearchParams } from "next/navigation";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css"; // Leaflet's own styles — required to render.
 import { supabase } from "../lib/supabaseClient";
@@ -186,6 +187,20 @@ export default function CrewMap() {
   // crews and deliberately NON-blocking: if the jobs read fails, the crew map
   // still works — the hiring toggle just shows an empty state.
   const [jobs, setJobs] = useState([]);
+
+  // --- Link parameters (?hiring=1, ?state=indiana) -------------------------
+  // Read with Next.js's useSearchParams(), NOT window.location. When you
+  // click a site link (Next's <Link>), the page changes WITHOUT a full
+  // reload, and the map renders before the browser's address bar has been
+  // updated: window.location still says the page you came from
+  // (/crews/indiana), so both parameters read as missing and the map opened
+  // on the default view. useSearchParams() already has the new address while
+  // the map renders, and changes when it changes. (Typing the URL or
+  // reloading worked either way; only clicking a link broke.)
+  const searchParams = useSearchParams();
+  const hiringParam = searchParams.get("hiring") === "1";
+  const stateParam = parseStateParam(searchParams.toString());
+
   // Is the Hiring LAYER enabled? OFF by default, deliberately.
   //
   // It used to default on, and the posting pins are drawn ABOVE the crew pins
@@ -194,13 +209,13 @@ export default function CrewMap() {
   // Crews first is the correct first impression; the toggle sits in the panel
   // for anyone who wants postings, and the landing page's hiring card links to
   // "?hiring=1" so arriving from THERE still lands on the layer switched on.
-  const [hiringLayerOn, setHiringLayerOn] = useState(() => {
-    // `window` doesn't exist while Next.js renders on the server. This whole
-    // component is loaded with ssr:false so it always does here, but the guard
-    // keeps the initializer honest and costs nothing.
-    if (typeof window === "undefined") return false;
-    return new URLSearchParams(window.location.search).get("hiring") === "1";
-  });
+  const [hiringLayerOn, setHiringLayerOn] = useState(hiringParam);
+  // If ?hiring=1 arrives while the map is already open (a link from one map
+  // view to another), switch the layer on then too. It never switches it OFF:
+  // turning it off is the visitor's call, through the checkbox.
+  useEffect(() => {
+    if (hiringParam) setHiringLayerOn(true);
+  }, [hiringParam]);
   // MOBILE ONLY: is the filter drawer open? Starts closed so the map is the
   // dominant thing on a phone. On desktop this is ignored — CSS keeps the panel
   // always visible there — so desktop behavior is unchanged.
@@ -223,13 +238,12 @@ export default function CrewMap() {
   // --- ?state= link (from the /crews/[state] pages) ----------------------
   // "/map?state=indiana" opens the map fitted to the whole state (its box
   // is in lib/stateBounds.js). It only moves the view: no filter is switched
-  // on, so every other crew is still there when you zoom back out. Read once
-  // on load; a ref (not state) because changing it should never re-render
-  // anything. Set back to null after the one fit, so later re-renders never
-  // yank the map back.
-  const stateToFit = useRef(
-    typeof window === "undefined" ? null : parseStateParam(window.location.search)
-  );
+  // on, so every other crew is still there when you zoom back out. The
+  // parameter itself is `stateParam` above. This ref remembers which state
+  // the map was last fitted to, so the fit happens once per state value:
+  // ordinary re-renders never yank the view back, but arriving with a
+  // DIFFERENT state (Back, then another state's link) fits again.
+  const fittedState = useRef(null);
 
   // Build one Leaflet DivIcon per crew type ONCE and reuse it for every marker
   // of that type (making 440 icons individually would be wasteful). L.divIcon
@@ -599,17 +613,17 @@ export default function CrewMap() {
   // view change is the search box's flyTo, which runs when someone picks a
   // result.
   useEffect(() => {
-    if (status !== "ready" || !stateToFit.current) return;
-    const bounds = getStateBounds(stateToFit.current);
+    if (status !== "ready" || !stateParam || stateParam === fittedState.current) return;
+    const bounds = getStateBounds(stateParam);
     if (!bounds) {
-      stateToFit.current = null; // not a state: keep the normal view
+      fittedState.current = stateParam; // not a state: keep the normal view
       return;
     }
     let frame = requestAnimationFrame(() => {
       frame = requestAnimationFrame(() => {
         const map = mapRef.current;
-        if (!map || !stateToFit.current) return;
-        stateToFit.current = null; // once only
+        if (!map) return;
+        fittedState.current = stateParam; // once per state value
         map.invalidateSize();
         const pad = overlayPadding(map);
         map.fitBounds(bounds, {
@@ -620,10 +634,11 @@ export default function CrewMap() {
         });
       });
     });
-    // If the component re-renders or unmounts before the frames run, cancel;
-    // the ref is still set, so the next run of this effect does the fit.
+    // If the effect re-runs or the map unmounts before the frames run,
+    // cancel; fittedState is only set once a fit actually happens, so the
+    // next run still does it.
     return () => cancelAnimationFrame(frame);
-  }, [status]);
+  }, [status, stateParam]);
 
   // A search result is picked regardless of the active filters — that's
   // the whole point (see SearchBar.js): find ONE exact crew without first
