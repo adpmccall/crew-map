@@ -17,6 +17,7 @@ import { findStateBySlug } from "../../../lib/stateSlug";
 import { stateIntro, stateDescription } from "../../../lib/statePageText";
 import { agencyLabel } from "../../../lib/agencies";
 import { titleCase, withProtocol } from "../../../lib/formatting";
+import { showsFsIhcCredit } from "../../../lib/contactCredit";
 
 export const revalidate = 86400;
 
@@ -117,8 +118,8 @@ function CrewItem({ crew }) {
 
         {/* Hiring contact: mirrors CrewPopup.js exactly. Shown only when the
             crew has a contact_name; phone and email each only when set. The
-            directory credit is left off for user-submitted crews, whose
-            contact came from the public form, not the directory. */}
+            directory credit shows only for contacts that came from the
+            Forest Service IHC directory (lib/contactCredit.js). */}
         {crew.contact_name && (
           <>
             <dt>Contact</dt>
@@ -127,7 +128,7 @@ function CrewItem({ crew }) {
                 .map((v) => (v || "").trim())
                 .filter(Boolean)
                 .join(", ")}
-              {crew.source !== "user_submitted" && (
+              {showsFsIhcCredit(crew) && (
                 <span className={styles.source}>per FS IHC directory, Sept 2026</span>
               )}
             </dd>

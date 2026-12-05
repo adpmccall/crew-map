@@ -110,7 +110,7 @@ export default function HikesMap() {
         supabase
           .from("crews")
           .select(
-            "id, region, forest, district, town, state, resource, housing, notes, website, latitude, longitude, crew_name, photo_url, agency, contact_name, contact_role, contact_phone, contact_email, source"
+            "id, region, forest, district, town, state, resource, housing, notes, website, latitude, longitude, crew_name, photo_url, agency, contact_name, contact_role, contact_phone, contact_email"
           )
           .ilike("resource", "%Hotshot Crew%")
           .not("latitude", "is", null)

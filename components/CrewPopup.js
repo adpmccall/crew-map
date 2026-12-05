@@ -11,6 +11,7 @@ import {
   titleCase,
 } from "../lib/formatting";
 import { agencyLabel } from "../lib/agencies";
+import { showsFsIhcCredit } from "../lib/contactCredit";
 import PostingList from "./PostingList";
 
 // One line of a crew's PT hike, for the optional `hikes` section below.
@@ -236,13 +237,12 @@ export default function CrewPopup({ crew, nearbyJobs = [], hikes = [], compact =
                   the crew listings, the atlas and USAJOBS. A named person's
                   phone number invites more trust than the rest of the card,
                   so it should say where it came from and how old it is.
-                  Static rather than read from contact_source: that column is
-                  internal provenance and isn't fetched. If the directory is
-                  re-scraped, update this string too. */}
-              {/* Not for user-submitted crews: their contact came from the
-                  public submit form, so crediting the directory would be
-                  wrong. Those show the contact with no credit line. */}
-              {crew.source !== "user_submitted" && (
+                  Shown ONLY for contacts that came from the Forest Service IHC
+                  directory (decided by contact_source; see
+                  lib/contactCredit.js). DOI-directory and user-submitted
+                  contacts show with no credit line. The wording is static: if
+                  the directory is re-scraped, update this string too. */}
+              {showsFsIhcCredit(crew) && (
                 <span className="crew-popup-source">
                   per FS IHC directory, Sept 2026
                 </span>
