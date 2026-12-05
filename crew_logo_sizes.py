@@ -2,11 +2,12 @@
 
 WHY THIS EXISTS
 ---------------
-The state pages show a crew's image as a small logo beside its name, but only
-when the image is roughly square (the rule is in lib/crewLogo.js). Checking
-that needs each image's width and height, and the database doesn't store
-them. This script measures every crew image once and writes the sizes to
-lib/crewLogoSizes.json, which the site reads when it builds the pages.
+The state pages show each crew's image as a logo on its card (the rule is in
+lib/crewLogo.js). The page gives every <img> its real width and height so
+the browser can reserve the right shape before the file loads, and the
+database doesn't store those sizes. This script measures every crew image
+once and writes the sizes to lib/crewLogoSizes.json, which the site reads
+when it builds the pages.
 
 Re-run it whenever crews get new images (for example after an Atlas re-import
 or photo_rehost.py), then commit the updated JSON. A crew whose image isn't in

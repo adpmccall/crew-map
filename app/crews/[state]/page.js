@@ -88,16 +88,121 @@ function CrewItem({ crew }) {
   const facebook = (crew.facebook_url || "").trim();
   const phone = (crew.contact_phone || "").trim();
   const email = (crew.contact_email || "").trim();
-  // Only a roughly square image from our own Storage counts as a logo; the
-  // rule is in lib/crewLogo.js. Everything else shows no image here.
+  // The crew's image from our own Storage, shown as a logo on the right of
+  // the card. The rule is in lib/crewLogo.js. No image: no logo column.
   const logo = crewLogo(crew, logoSizes, process.env.NEXT_PUBLIC_SUPABASE_URL);
 
   return (
-    <li className={styles.crew}>
-      {logo ? (
-        // A crew with a logo: the logo in a fixed 48px box to the left, so
-        // every name with a logo starts at the same place.
-        <div className={styles.crewHead}>
+    // With a logo the card becomes two columns: all the text on the left,
+    // the logo on the right. Without one it stays a single full-width
+    // column, exactly as before (the text wrapper adds no styling of its own).
+    <li className={logo ? `${styles.crew} ${styles.withLogo}` : styles.crew}>
+      <div className={styles.crewText}>
+        <h3>{name}</h3>
+        {/* The popup's note for crews named after their base, minus its dash. */}
+        {!known && <p className={styles.noname}>Crew name not on file, showing the base</p>}
+
+        <dl className={styles.facts}>
+          <dt>Agency</dt>
+          <dd>{agencyLabel(crew.agency)}</dd>
+
+          {town && (
+            <>
+              <dt>Town</dt>
+              <dd>{town}</dd>
+            </>
+          )}
+
+          {types && (
+            <>
+              <dt>Crew type</dt>
+              <dd>{types}</dd>
+            </>
+          )}
+
+          {housing && (
+            <>
+              <dt>Housing</dt>
+              <dd>{housing}</dd>
+            </>
+          )}
+
+          {/* Hiring contact: mirrors CrewPopup.js exactly. Shown only when the
+              crew has a contact_name; phone and email each only when set. The
+              directory credit shows only for contacts that came from the
+              Forest Service IHC directory (lib/contactCredit.js). */}
+          {crew.contact_name && (
+            <>
+              <dt>Contact</dt>
+              <dd>
+                {[crew.contact_name, crew.contact_role]
+                  .map((v) => (v || "").trim())
+                  .filter(Boolean)
+                  .join(", ")}
+                {showsFsIhcCredit(crew) && (
+                  <span className={styles.source}>per FS IHC directory, Sept 2026</span>
+                )}
+              </dd>
+
+              {phone && (
+                <>
+                  <dt>Phone</dt>
+                  <dd>
+                    <a href={telHref(phone)}>{phone}</a>
+                  </dd>
+                </>
+              )}
+
+              {email && (
+                <>
+                  <dt>Email</dt>
+                  <dd>
+                    <a href={`mailto:${email}`}>{email}</a>
+                  </dd>
+                </>
+              )}
+            </>
+          )}
+
+          {website && (
+            <>
+              <dt>Website</dt>
+              <dd>
+                <a href={withProtocol(website)} target="_blank" rel="noopener noreferrer">
+                  {website}
+                </a>
+              </dd>
+            </>
+          )}
+
+          {instagram && (
+            <>
+              <dt>Instagram</dt>
+              <dd>
+                <a href={withProtocol(instagram)} target="_blank" rel="noopener noreferrer">
+                  {instagram}
+                </a>
+              </dd>
+            </>
+          )}
+
+          {facebook && (
+            <>
+              <dt>Facebook</dt>
+              <dd>
+                <a href={withProtocol(facebook)} target="_blank" rel="noopener noreferrer">
+                  {facebook}
+                </a>
+              </dd>
+            </>
+          )}
+        </dl>
+      </div>
+
+      {logo && (
+        // logoCol centers the logo against the card, but caps how far down
+        // it can sit, so on a very tall card it stays near the top.
+        <span className={styles.logoCol}>
           <span className={styles.logoBox}>
             <img
               src={logo.src}
@@ -108,115 +213,8 @@ function CrewItem({ crew }) {
               decoding="async"
             />
           </span>
-          <div>
-            <h3>{name}</h3>
-            {!known && <p className={styles.noname}>Crew name not on file, showing the base</p>}
-          </div>
-        </div>
-      ) : (
-        // No logo: exactly as before.
-        <>
-          <h3>{name}</h3>
-          {/* The popup's note for crews named after their base, minus its dash. */}
-          {!known && <p className={styles.noname}>Crew name not on file, showing the base</p>}
-        </>
+        </span>
       )}
-
-      <dl className={styles.facts}>
-        <dt>Agency</dt>
-        <dd>{agencyLabel(crew.agency)}</dd>
-
-        {town && (
-          <>
-            <dt>Town</dt>
-            <dd>{town}</dd>
-          </>
-        )}
-
-        {types && (
-          <>
-            <dt>Crew type</dt>
-            <dd>{types}</dd>
-          </>
-        )}
-
-        {housing && (
-          <>
-            <dt>Housing</dt>
-            <dd>{housing}</dd>
-          </>
-        )}
-
-        {/* Hiring contact: mirrors CrewPopup.js exactly. Shown only when the
-            crew has a contact_name; phone and email each only when set. The
-            directory credit shows only for contacts that came from the
-            Forest Service IHC directory (lib/contactCredit.js). */}
-        {crew.contact_name && (
-          <>
-            <dt>Contact</dt>
-            <dd>
-              {[crew.contact_name, crew.contact_role]
-                .map((v) => (v || "").trim())
-                .filter(Boolean)
-                .join(", ")}
-              {showsFsIhcCredit(crew) && (
-                <span className={styles.source}>per FS IHC directory, Sept 2026</span>
-              )}
-            </dd>
-
-            {phone && (
-              <>
-                <dt>Phone</dt>
-                <dd>
-                  <a href={telHref(phone)}>{phone}</a>
-                </dd>
-              </>
-            )}
-
-            {email && (
-              <>
-                <dt>Email</dt>
-                <dd>
-                  <a href={`mailto:${email}`}>{email}</a>
-                </dd>
-              </>
-            )}
-          </>
-        )}
-
-        {website && (
-          <>
-            <dt>Website</dt>
-            <dd>
-              <a href={withProtocol(website)} target="_blank" rel="noopener noreferrer">
-                {website}
-              </a>
-            </dd>
-          </>
-        )}
-
-        {instagram && (
-          <>
-            <dt>Instagram</dt>
-            <dd>
-              <a href={withProtocol(instagram)} target="_blank" rel="noopener noreferrer">
-                {instagram}
-              </a>
-            </dd>
-          </>
-        )}
-
-        {facebook && (
-          <>
-            <dt>Facebook</dt>
-            <dd>
-              <a href={withProtocol(facebook)} target="_blank" rel="noopener noreferrer">
-                {facebook}
-              </a>
-            </dd>
-          </>
-        )}
-      </dl>
     </li>
   );
 }

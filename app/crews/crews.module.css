@@ -119,16 +119,28 @@
 }
 .crew h3 { font-size: 17px; margin: 0; line-height: 1.3; }
 
-/* A crew with a logo: logo box on the left, name beside it. */
-.crewHead { display: flex; align-items: center; gap: 12px; }
-.crewHead > div { min-width: 0; }
-/* Fixed 48px rounded square. The light grey background keeps logos with
-   transparent or white edges visible against the white card. */
+/* A crew with a logo: text column on the left, logo on the right. */
+.withLogo { display: flex; gap: 16px; }
+/* min-width: 0 lets the text column shrink beside the logo instead of
+   pushing it off the card; long URLs and emails then wrap (see .facts dd). */
+.crewText { flex: 1; min-width: 0; }
+/* The logo's column runs the full height of the card. Two invisible spacers,
+   one above and one below the logo, split the spare height equally, which
+   centers it. The top one may grow to 40px at most, so on a very tall card
+   (a long contact block on a phone) the logo stays near the top instead of
+   drifting down to the middle. */
+.logoCol { flex: none; display: flex; flex-direction: column; }
+.logoCol::before,
+.logoCol::after { content: ""; flex: 1 1 0; }
+.logoCol::before { max-height: 40px; }
+
+/* Fixed rounded square: 120px, or 88px on phones. The light grey background
+   keeps logos with transparent or white edges visible on the white card. */
 .logoBox {
   flex: none;
-  width: 48px;
-  height: 48px;
-  border-radius: 10px;
+  width: 120px;
+  height: 120px;
+  border-radius: 12px;
   background: #f1f0ee;
   overflow: hidden;
   display: flex;
@@ -136,7 +148,11 @@
 .logoBox img {
   width: 100%;
   height: 100%;
-  object-fit: contain; /* never crop a logo */
+  object-fit: contain; /* never crop a logo, wide ones included */
+}
+@media (max-width: 760px) {
+  .withLogo { gap: 12px; }
+  .logoBox { width: 88px; height: 88px; border-radius: 10px; }
 }
 .noname { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
 .facts {
