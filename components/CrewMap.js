@@ -17,6 +17,7 @@ import {
   Popup,
   ZoomControl,
 } from "react-leaflet";
+import { useSearchParams } from "next/navigation";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css"; // Leaflet's own styles — required to render.
 import { supabase } from "../lib/supabaseClient";
@@ -30,7 +31,8 @@ import CrewPopup from "./CrewPopup";
 import PostingPopup from "./PostingPopup";
 import Legend from "./Legend";
 import SearchBar from "./SearchBar";
-import { parseStateParam, crewPointsForState } from "../lib/mapStateParam";
+import { parseStateParam } from "../lib/mapStateParam";
+import { getStateBounds } from "../lib/stateBounds";
 
 // Open on the whole continental US, not just the West. This project's scope is
 // nationwide, and we already hold crews in R8/R9/R10 (Eastern/Southern/Alaska)
@@ -135,6 +137,43 @@ function titleCase(s) {
 // [left, top]; the left value is Leaflet's default.
 const POPUP_PAN_PADDING = [5, 72];
 
+// How much of each edge of the map is covered by our own floating controls,
+// so a fitted state lands in the part of the map you can actually see.
+// Measured from the real elements rather than hard-coded, so it stays right
+// if the panel or search box changes size.
+//   Desktop: the filter panel + legend column (.map-rail) covers the left
+//     edge, and the search box sits at the top right.
+//   Phone: the Filters bar and the full-width search box cover the top, and
+//     the legend sits at the bottom left; left and right padding are even.
+const FIT_MARGIN = 16; // breathing room past each control, in px
+
+function overlayPadding(map) {
+  const box = map.getContainer().getBoundingClientRect();
+  // How far an element reaches into the map from the top / left / bottom.
+  const fromTop = (sel) => {
+    const el = document.querySelector(sel);
+    const r = el && el.getBoundingClientRect();
+    return r && r.height > 0 ? r.bottom - box.top : 0;
+  };
+  const fromLeft = (sel) => {
+    const el = document.querySelector(sel);
+    const r = el && el.getBoundingClientRect();
+    return r && r.width > 0 ? r.right - box.left : 0;
+  };
+  const fromBottom = (sel) => {
+    const el = document.querySelector(sel);
+    const r = el && el.getBoundingClientRect();
+    return r && r.height > 0 ? box.bottom - r.top : 0;
+  };
+
+  const top = Math.max(fromTop(".crew-search"), fromTop(".mobile-controls")) + FIT_MARGIN;
+  const phone = window.matchMedia("(max-width: 768px)").matches;
+  if (phone) {
+    return { top, left: FIT_MARGIN, right: FIT_MARGIN, bottom: fromBottom(".legend") + FIT_MARGIN };
+  }
+  return { top, left: fromLeft(".map-rail") + FIT_MARGIN, right: FIT_MARGIN * 2, bottom: FIT_MARGIN * 2 };
+}
+
 export default function CrewMap() {
   const [crews, setCrews] = useState([]);
   const [status, setStatus] = useState("loading"); // "loading" | "ready" | "error"
@@ -148,6 +187,20 @@ export default function CrewMap() {
   // crews and deliberately NON-blocking: if the jobs read fails, the crew map
   // still works — the hiring toggle just shows an empty state.
   const [jobs, setJobs] = useState([]);
+
+  // --- Link parameters (?hiring=1, ?state=indiana) -------------------------
+  // Read with Next.js's useSearchParams(), NOT window.location. When you
+  // click a site link (Next's <Link>), the page changes WITHOUT a full
+  // reload, and the map renders before the browser's address bar has been
+  // updated: window.location still says the page you came from
+  // (/crews/indiana), so both parameters read as missing and the map opened
+  // on the default view. useSearchParams() already has the new address while
+  // the map renders, and changes when it changes. (Typing the URL or
+  // reloading worked either way; only clicking a link broke.)
+  const searchParams = useSearchParams();
+  const hiringParam = searchParams.get("hiring") === "1";
+  const stateParam = parseStateParam(searchParams.toString());
+
   // Is the Hiring LAYER enabled? OFF by default, deliberately.
   //
   // It used to default on, and the posting pins are drawn ABOVE the crew pins
@@ -156,13 +209,13 @@ export default function CrewMap() {
   // Crews first is the correct first impression; the toggle sits in the panel
   // for anyone who wants postings, and the landing page's hiring card links to
   // "?hiring=1" so arriving from THERE still lands on the layer switched on.
-  const [hiringLayerOn, setHiringLayerOn] = useState(() => {
-    // `window` doesn't exist while Next.js renders on the server. This whole
-    // component is loaded with ssr:false so it always does here, but the guard
-    // keeps the initializer honest and costs nothing.
-    if (typeof window === "undefined") return false;
-    return new URLSearchParams(window.location.search).get("hiring") === "1";
-  });
+  const [hiringLayerOn, setHiringLayerOn] = useState(hiringParam);
+  // If ?hiring=1 arrives while the map is already open (a link from one map
+  // view to another), switch the layer on then too. It never switches it OFF:
+  // turning it off is the visitor's call, through the checkbox.
+  useEffect(() => {
+    if (hiringParam) setHiringLayerOn(true);
+  }, [hiringParam]);
   // MOBILE ONLY: is the filter drawer open? Starts closed so the map is the
   // dominant thing on a phone. On desktop this is ignored — CSS keeps the panel
   // always visible there — so desktop behavior is unchanged.
@@ -183,14 +236,14 @@ export default function CrewMap() {
   const [searchTargetId, setSearchTargetId] = useState(null);
 
   // --- ?state= link (from the /crews/[state] pages) ----------------------
-  // "/map?state=indiana" opens the map zoomed to that state's crews. It only
-  // moves the view: no filter is switched on, so every other crew is still
-  // there when you zoom back out. Read once on load; a ref (not state)
-  // because changing it should never re-render anything. Set back to null
-  // after the one zoom, so later re-renders never yank the map back.
-  const stateToFit = useRef(
-    typeof window === "undefined" ? null : parseStateParam(window.location.search)
-  );
+  // "/map?state=indiana" opens the map fitted to the whole state (its box
+  // is in lib/stateBounds.js). It only moves the view: no filter is switched
+  // on, so every other crew is still there when you zoom back out. The
+  // parameter itself is `stateParam` above. This ref remembers which state
+  // the map was last fitted to, so the fit happens once per state value:
+  // ordinary re-renders never yank the view back, but arriving with a
+  // DIFFERENT state (Back, then another state's link) fits again.
+  const fittedState = useRef(null);
 
   // Build one Leaflet DivIcon per crew type ONCE and reuse it for every marker
   // of that type (making 440 icons individually would be wasteful). L.divIcon
@@ -540,26 +593,52 @@ export default function CrewMap() {
     }
   }, [searchTargetId, visibleCrews, mode]);
 
-  // Zoom to the ?state= crews once they've loaded. With no parameter (or one
-  // that matches no crews) this does nothing and the map keeps its normal
+  // Fit the map to the ?state= state's box, once. With no parameter, or one
+  // that isn't a state, this does nothing and the map keeps its normal
   // whole-country view.
+  //
+  // WHEN: after the crews have loaded (status "ready"), because that's when
+  // the search box, the filter panel and the phone controls first render, and
+  // the padding below is measured from them. It then waits two animation
+  // frames so the browser has finished laying the page out.
+  //
+  // invalidateSize() FIRST: Leaflet measures its container once, when the map
+  // is created, and keeps using that number. If the container's real size
+  // settled later (the page's CSS, the 100dvh height on phones), a fit based
+  // on the stale size crops the state. invalidateSize() makes Leaflet
+  // re-measure before fitting.
+  //
+  // Nothing else moves the view afterwards: the starting center/zoom on
+  // <MapContainer> only apply when the map is created, and the only other
+  // view change is the search box's flyTo, which runs when someone picks a
+  // result.
   useEffect(() => {
-    if (status !== "ready" || !stateToFit.current || !mapRef.current) return;
-    const points = crewPointsForState(crews, stateToFit.current);
-    stateToFit.current = null; // once only
-    if (points.length === 0) return;
-    // On desktop the filter panel covers about 240px of the map's left edge
-    // (see .map-rail in globals.css), so leave extra room on that side. On
-    // phones the panel is a closed drawer, so the padding is even.
-    const desktop = window.matchMedia("(min-width: 769px)").matches;
-    mapRef.current.fitBounds(L.latLngBounds(points), {
-      paddingTopLeft: desktop ? [260, 60] : [32, 72],
-      paddingBottomRight: desktop ? [60, 60] : [32, 48],
-      // A state with one or two crews would otherwise zoom to street level.
-      // 9 shows the crew's town and the country around it.
-      maxZoom: 9,
+    if (status !== "ready" || !stateParam || stateParam === fittedState.current) return;
+    const bounds = getStateBounds(stateParam);
+    if (!bounds) {
+      fittedState.current = stateParam; // not a state: keep the normal view
+      return;
+    }
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        const map = mapRef.current;
+        if (!map) return;
+        fittedState.current = stateParam; // once per state value
+        map.invalidateSize();
+        const pad = overlayPadding(map);
+        map.fitBounds(bounds, {
+          paddingTopLeft: [pad.left, pad.top],
+          paddingBottomRight: [pad.right, pad.bottom],
+          animate: false,
+          // No zoom cap: a small state should fill the view.
+        });
+      });
     });
-  }, [status, crews]);
+    // If the effect re-runs or the map unmounts before the frames run,
+    // cancel; fittedState is only set once a fit actually happens, so the
+    // next run still does it.
+    return () => cancelAnimationFrame(frame);
+  }, [status, stateParam]);
 
   // A search result is picked regardless of the active filters — that's
   // the whole point (see SearchBar.js): find ONE exact crew without first
