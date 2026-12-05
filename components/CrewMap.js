@@ -225,7 +225,9 @@ export default function CrewMap() {
           // comment above about contact_*: a column CrewPopup reads has to
           // be named here explicitly or it arrives as `undefined` and the
           // UI silently never shows it.
-          "id, region, forest, district, town, state, resource, housing, notes, website, instagram_url, facebook_url, latitude, longitude, crew_name, photo_url, agency, contact_name, contact_role, contact_phone, contact_email"
+          // source: CrewPopup leaves the "per FS IHC directory" credit off
+          // contacts on user-submitted crews.
+          "id, region, forest, district, town, state, resource, housing, notes, website, instagram_url, facebook_url, latitude, longitude, crew_name, photo_url, agency, contact_name, contact_role, contact_phone, contact_email, source"
         )
         .not("latitude", "is", null)
         .not("longitude", "is", null);

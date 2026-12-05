@@ -239,9 +239,14 @@ export default function CrewPopup({ crew, nearbyJobs = [], hikes = [], compact =
                   Static rather than read from contact_source: that column is
                   internal provenance and isn't fetched. If the directory is
                   re-scraped, update this string too. */}
-              <span className="crew-popup-source">
-                per FS IHC directory, Sept 2026
-              </span>
+              {/* Not for user-submitted crews: their contact came from the
+                  public submit form, so crediting the directory would be
+                  wrong. Those show the contact with no credit line. */}
+              {crew.source !== "user_submitted" && (
+                <span className="crew-popup-source">
+                  per FS IHC directory, Sept 2026
+                </span>
+              )}
             </dd>
 
             {crew.contact_phone && crew.contact_phone.trim() && (

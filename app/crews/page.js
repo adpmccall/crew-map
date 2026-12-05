@@ -18,7 +18,7 @@ import { getCrewStates } from "../../lib/crewStates";
 export const revalidate = 86400;
 
 const SITE = "https://usfiremaps.com";
-const title = "Wildland Fire Crews by State | US Fire Maps";
+const title = "Wildland Fire Crews by State · US Fire Maps";
 
 // The description needs the live totals, so it's built when the page is.
 export async function generateMetadata() {

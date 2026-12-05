@@ -42,7 +42,7 @@ export async function generateMetadata({ params }) {
   const found = await loadState(params.state);
   if (!found) return {};
   const { state, crews } = found;
-  const title = `Wildland Fire Crews in ${state.name} | US Fire Maps`;
+  const title = `Wildland Fire Crews in ${state.name} · US Fire Maps`;
   const description = stateDescription(state.name, crews);
   const url = `/crews/${state.slug}`;
   return {
@@ -111,7 +111,9 @@ function CrewItem({ crew }) {
         )}
 
         {/* Hiring contact: mirrors CrewPopup.js exactly. Shown only when the
-            crew has a contact_name; phone and email each only when set. */}
+            crew has a contact_name; phone and email each only when set. The
+            directory credit is left off for user-submitted crews, whose
+            contact came from the public form, not the directory. */}
         {crew.contact_name && (
           <>
             <dt>Contact</dt>
@@ -120,7 +122,9 @@ function CrewItem({ crew }) {
                 .map((v) => (v || "").trim())
                 .filter(Boolean)
                 .join(", ")}
-              <span className={styles.source}>per FS IHC directory, Sept 2026</span>
+              {crew.source !== "user_submitted" && (
+                <span className={styles.source}>per FS IHC directory, Sept 2026</span>
+              )}
             </dd>
 
             {phone && (
