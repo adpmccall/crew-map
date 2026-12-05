@@ -18,6 +18,10 @@ import { stateIntro, stateDescription } from "../../../lib/statePageText";
 import { agencyLabel } from "../../../lib/agencies";
 import { titleCase, withProtocol } from "../../../lib/formatting";
 import { showsFsIhcCredit } from "../../../lib/contactCredit";
+import { crewLogo } from "../../../lib/crewLogo";
+// Pixel sizes of the crew images, made by crew_logo_sizes.py. Read here on
+// the server at build time; it never ships to the browser.
+import logoSizes from "../../../lib/crewLogoSizes.json";
 
 export const revalidate = 86400;
 
@@ -84,12 +88,39 @@ function CrewItem({ crew }) {
   const facebook = (crew.facebook_url || "").trim();
   const phone = (crew.contact_phone || "").trim();
   const email = (crew.contact_email || "").trim();
+  // Only a roughly square image from our own Storage counts as a logo; the
+  // rule is in lib/crewLogo.js. Everything else shows no image here.
+  const logo = crewLogo(crew, logoSizes, process.env.NEXT_PUBLIC_SUPABASE_URL);
 
   return (
     <li className={styles.crew}>
-      <h3>{name}</h3>
-      {/* The popup's note for crews named after their base, minus its dash. */}
-      {!known && <p className={styles.noname}>Crew name not on file, showing the base</p>}
+      {logo ? (
+        // A crew with a logo: the logo in a fixed 48px box to the left, so
+        // every name with a logo starts at the same place.
+        <div className={styles.crewHead}>
+          <span className={styles.logoBox}>
+            <img
+              src={logo.src}
+              width={logo.width}
+              height={logo.height}
+              alt={`${name} logo`}
+              loading="lazy"
+              decoding="async"
+            />
+          </span>
+          <div>
+            <h3>{name}</h3>
+            {!known && <p className={styles.noname}>Crew name not on file, showing the base</p>}
+          </div>
+        </div>
+      ) : (
+        // No logo: exactly as before.
+        <>
+          <h3>{name}</h3>
+          {/* The popup's note for crews named after their base, minus its dash. */}
+          {!known && <p className={styles.noname}>Crew name not on file, showing the base</p>}
+        </>
+      )}
 
       <dl className={styles.facts}>
         <dt>Agency</dt>
