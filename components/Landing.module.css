@@ -33,6 +33,10 @@
   gap: 8px;
   font-weight: 800;
   font-size: 17px;
+  /* The name links home (it's a <Link> in SiteNav.js); keep it looking like
+     plain text. */
+  color: inherit;
+  text-decoration: none;
 }
 .brandDot {
   width: 10px;
@@ -280,15 +284,6 @@
 
 /* ---- Gaps ---------------------------------------------------------------- */
 
-/* "Browse crews by state", a single quiet link under the guide cards. */
-.browse {
-  margin: 14px 0 0;
-  font-size: 14px;
-  font-weight: 700;
-}
-.browse a { color: var(--ink); }
-.browse a:hover { color: var(--accent); }
-
 .gaps {
   margin-top: 40px;
   padding: 24px 26px;
@@ -312,6 +307,26 @@
   color: #44403c;
 }
 
+/* ---- Footer (components/SiteFooter.js) ----------------------------------- */
+
+.footer {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 24px 40px;
+  border-top: 1px solid var(--line);
+}
+.footerLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  font-size: 14px;
+}
+.footerLinks a {
+  color: var(--muted);
+  text-decoration: none;
+}
+.footerLinks a:hover { color: var(--accent); }
+
 /* ---- Phone --------------------------------------------------------------- */
 
 @media (max-width: 760px) {
@@ -321,6 +336,7 @@
     padding: 28px 16px 28px;
   }
   .nav { padding: 14px 16px; }
+  .footer { padding: 20px 16px 32px; }
   .navLinks { gap: 14px; }
   .main { padding: 8px 16px 48px; }
   .row {

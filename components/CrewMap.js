@@ -30,6 +30,7 @@ import CrewPopup from "./CrewPopup";
 import PostingPopup from "./PostingPopup";
 import Legend from "./Legend";
 import SearchBar from "./SearchBar";
+import { parseStateParam, crewPointsForState } from "../lib/mapStateParam";
 
 // Open on the whole continental US, not just the West. This project's scope is
 // nationwide, and we already hold crews in R8/R9/R10 (Eastern/Southern/Alaska)
@@ -180,6 +181,16 @@ export default function CrewMap() {
   // marker yet the instant it's picked — see handleSearchSelect — so this
   // is re-checked by the effect below on every render until it resolves.
   const [searchTargetId, setSearchTargetId] = useState(null);
+
+  // --- ?state= link (from the /crews/[state] pages) ----------------------
+  // "/map?state=indiana" opens the map zoomed to that state's crews. It only
+  // moves the view: no filter is switched on, so every other crew is still
+  // there when you zoom back out. Read once on load; a ref (not state)
+  // because changing it should never re-render anything. Set back to null
+  // after the one zoom, so later re-renders never yank the map back.
+  const stateToFit = useRef(
+    typeof window === "undefined" ? null : parseStateParam(window.location.search)
+  );
 
   // Build one Leaflet DivIcon per crew type ONCE and reuse it for every marker
   // of that type (making 440 icons individually would be wasteful). L.divIcon
@@ -528,6 +539,27 @@ export default function CrewMap() {
       setSearchTargetId(null);
     }
   }, [searchTargetId, visibleCrews, mode]);
+
+  // Zoom to the ?state= crews once they've loaded. With no parameter (or one
+  // that matches no crews) this does nothing and the map keeps its normal
+  // whole-country view.
+  useEffect(() => {
+    if (status !== "ready" || !stateToFit.current || !mapRef.current) return;
+    const points = crewPointsForState(crews, stateToFit.current);
+    stateToFit.current = null; // once only
+    if (points.length === 0) return;
+    // On desktop the filter panel covers about 240px of the map's left edge
+    // (see .map-rail in globals.css), so leave extra room on that side. On
+    // phones the panel is a closed drawer, so the padding is even.
+    const desktop = window.matchMedia("(min-width: 769px)").matches;
+    mapRef.current.fitBounds(L.latLngBounds(points), {
+      paddingTopLeft: desktop ? [260, 60] : [32, 72],
+      paddingBottomRight: desktop ? [60, 60] : [32, 48],
+      // A state with one or two crews would otherwise zoom to street level.
+      // 9 shows the crew's town and the country around it.
+      maxZoom: 9,
+    });
+  }, [status, crews]);
 
   // A search result is picked regardless of the active filters — that's
   // the whole point (see SearchBar.js): find ONE exact crew without first

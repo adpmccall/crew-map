@@ -21,6 +21,8 @@
 
 import Link from "next/link";
 import styles from "./Landing.module.css";
+import SiteNav from "./SiteNav";
+import SiteFooter from "./SiteFooter";
 import useSiteStats, { fmt } from "../lib/useSiteStats";
 
 // Each section is { key, href, eyebrow, title, body, cta, requiresSubmissions? }.
@@ -56,6 +58,15 @@ const SECTIONS = [
     cta: "See open jobs",
   },
   {
+    // The plain-text crew lists at /crews, one page per state.
+    key: "states",
+    href: "/crews",
+    eyebrow: "By state",
+    title: "Browse by state",
+    body: "See every state's crews as a list, grouped by agency.",
+    cta: "Browse states",
+  },
+  {
     key: "submit",
     href: "/submit",
     eyebrow: "Add to it",
@@ -84,6 +95,8 @@ const SECTIONS = [
 function statFor(key, stats) {
   if (key === "map") return { n: stats.crews, label: "crews mapped" };
   if (key === "hiring") return { n: stats.jobs, label: "open postings" };
+  // The same live count as the "States" number at the top of the page.
+  if (key === "states") return { n: stats.states, label: "states and territories" };
   if (key === "hikes") return { n: stats.hikes, label: "hikes on file" };
   return null;
 }
@@ -99,18 +112,8 @@ export default function Landing({ payAreas, faqCount }) {
 
   return (
     <div className={styles.page}>
-      <nav className={styles.nav}>
-        <span className={styles.brand}>
-          <span className={styles.brandDot} aria-hidden="true" />
-          US Fire Maps
-        </span>
-        <div className={styles.navLinks}>
-          <Link href="/map">Map</Link>
-          <Link href="/map?hiring=1">Jobs</Link>
-          <Link href="/hikes">Hikes</Link>
-          <a href="#about">About</a>
-        </div>
-      </nav>
+      {/* Shared with the /crews pages (components/SiteNav.js). */}
+      <SiteNav aboutHref="#about" />
 
       <header className={styles.hero}>
         <div>
@@ -212,12 +215,6 @@ export default function Landing({ payAreas, faqCount }) {
           </Link>
         </div>
 
-        {/* One plain link to the per-state crew lists (/crews), so search
-            engines find them from the home page. Not a card on purpose. */}
-        <p className={styles.browse}>
-          <Link href="/crews">Browse crews by state →</Link>
-        </p>
-
         {/* A short version of "What it gets wrong" from the About section
             below, promoted so people see the gaps before they hit them. */}
         <section className={styles.gaps}>
@@ -313,6 +310,8 @@ export default function Landing({ payAreas, faqCount }) {
           </>
         )}
       </section>
+
+      <SiteFooter />
     </div>
   );
 }

@@ -21,6 +21,8 @@ import {
   US_STATES,
   titleCaseState,
 } from "../lib/submissionOptions";
+import { parseStateParam } from "../lib/mapStateParam";
+import { findStateBySlug } from "../lib/stateSlug";
 
 // A bot that fills every field it finds will fill this one; a person never sees
 // it. Cheap, and it costs a real submitter nothing.
@@ -117,6 +119,17 @@ export default function SubmitForm() {
     return () => {
       cancelled = true;
     };
+  }, []);
+
+  // /submit?state=indiana (the "Add it" link on /crews/indiana) pre-selects
+  // the State dropdown. Only a value that matches the known state list is
+  // used; anything else is ignored and the dropdown stays on "Choose…". The
+  // submitter can still change it. Correction links (?crew=) don't use it.
+  useEffect(() => {
+    const search = window.location.search;
+    if (new URLSearchParams(search).get("crew")) return;
+    const match = findStateBySlug(parseStateParam(search), US_STATES);
+    if (match) setForm((f) => ({ ...f, state: match }));
   }, []);
 
   // The page's <title> is set statically in app/submit/page.js ("Add a crew"),

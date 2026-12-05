@@ -11,6 +11,7 @@
 import Link from "next/link";
 import CrewsShell, { JsonLd } from "./CrewsShell";
 import styles from "./crews.module.css";
+import landing from "../../components/Landing.module.css";
 import { getCrewStates } from "../../lib/crewStates";
 
 // Rebuilt at most once a day, like /map's state list (see lib/crewStates.js),
@@ -50,35 +51,51 @@ const breadcrumbs = {
 export default async function CrewsIndexPage() {
   const states = await getCrewStates();
   const total = (states || []).reduce((sum, s) => sum + s.count, 0);
+  // Same switch as every other way into the submission form (see Landing.js).
+  const submissionsOn = process.env.NEXT_PUBLIC_SUBMISSIONS_ENABLED === "true";
 
   return (
     <CrewsShell>
       <JsonLd data={breadcrumbs} />
-      <h1>Wildland fire crews by state</h1>
 
-      {states && states.length > 0 ? (
-        <>
-          <p className={styles.lede}>
+      <div className={styles.intro}>
+        <h1 className={landing.title}>Wildland fire crews by state</h1>
+        {states && states.length > 0 ? (
+          <p className={landing.lede}>
             {total} crews in {states.length} states and territories, updated daily. Pick a state to see
             its crews as a list.
           </p>
-          <ul className={styles.stateList}>
-            {states.map((s) => (
-              <li key={s.slug}>
-                <Link href={`/crews/${s.slug}`}>{s.name}</Link>{" "}
-                <span className={styles.count}>({s.count})</span>
-              </li>
-            ))}
-          </ul>
-        </>
-      ) : (
-        // The query failed. Rare, and the next daily rebuild retries it.
-        <p className={styles.lede}>The state list couldn&apos;t load right now. The map has every crew.</p>
+        ) : (
+          // The query failed. Rare, and the next daily rebuild retries it.
+          <p className={landing.lede}>The state list couldn&apos;t load right now. The map has every crew.</p>
+        )}
+      </div>
+
+      {states && states.length > 0 && (
+        <ul className={styles.stateList}>
+          {states.map((s) => (
+            <li key={s.slug}>
+              {/* The count sits inside the link so the whole row is one
+                  44px-tall tap target. */}
+              <Link href={`/crews/${s.slug}`}>
+                {s.name} <span className={styles.count}>{s.count}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       )}
 
-      <p className={styles.go}>
-        <Link href="/map">See every crew on the map →</Link>
-      </p>
+      <div className={styles.actions}>
+        {/* No ?state= here: the normal, whole-country map view. */}
+        <Link className={landing.cta} href="/map">
+          See every crew on the map →
+        </Link>
+        {submissionsOn && (
+          <Link className={styles.secondary} href="/submit">
+            Add a crew
+          </Link>
+        )}
+      </div>
     </CrewsShell>
   );
 }

@@ -11,6 +11,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import CrewsShell, { JsonLd } from "../CrewsShell";
 import styles from "../crews.module.css";
+import landing from "../../../components/Landing.module.css";
 import { getCrewStates, getStateCrews } from "../../../lib/crewStates";
 import { findStateBySlug } from "../../../lib/stateSlug";
 import { stateIntro, stateDescription } from "../../../lib/statePageText";
@@ -76,6 +77,10 @@ function CrewItem({ crew }) {
   const types = (crew.resource || "").trim();
   const housing = housingText(crew.housing);
   const website = (crew.website || "").trim();
+  // Same handling as the popup: trimmed, shown only when set, linked through
+  // withProtocol() so a value without "https://" still opens the right site.
+  const instagram = (crew.instagram_url || "").trim();
+  const facebook = (crew.facebook_url || "").trim();
   const phone = (crew.contact_phone || "").trim();
   const email = (crew.contact_email || "").trim();
 
@@ -157,6 +162,28 @@ function CrewItem({ crew }) {
             </dd>
           </>
         )}
+
+        {instagram && (
+          <>
+            <dt>Instagram</dt>
+            <dd>
+              <a href={withProtocol(instagram)} target="_blank" rel="noopener noreferrer">
+                {instagram}
+              </a>
+            </dd>
+          </>
+        )}
+
+        {facebook && (
+          <>
+            <dt>Facebook</dt>
+            <dd>
+              <a href={withProtocol(facebook)} target="_blank" rel="noopener noreferrer">
+                {facebook}
+              </a>
+            </dd>
+          </>
+        )}
       </dl>
     </li>
   );
@@ -188,32 +215,60 @@ export default async function StateCrewsPage({ params }) {
     ],
   };
 
+  // Same switch as every other way into the submission form (see Landing.js).
+  const submissionsOn = process.env.NEXT_PUBLIC_SUBMISSIONS_ENABLED === "true";
+  // A state with a single agency has nothing to choose between, so its one
+  // row starts open.
+  const openByDefault = groups.length === 1;
+
   return (
     <CrewsShell>
       <JsonLd data={breadcrumbs} />
-      <p className={styles.back}>
-        <Link href="/crews">← Back to all states</Link>
-      </p>
-      <h1>Wildland fire crews in {state.name}</h1>
-      <p className={styles.lede}>{stateIntro(state.name, crews)}</p>
-      {/* The map has no way to open filtered to one state from a link, so
-          this goes to the whole map. */}
-      <p className={styles.go}>
-        <Link href="/map">See them on the map →</Link>
-      </p>
 
-      {groups.map((g) => (
-        <section key={g.label} className={styles.agency}>
-          <h2>
-            {g.label} <span className={styles.count}>({g.crews.length})</span>
-          </h2>
-          <ul className={styles.crews}>
-            {g.crews.map((crew, i) => (
-              <CrewItem key={`${crew.display.name}-${i}`} crew={crew} />
-            ))}
-          </ul>
-        </section>
-      ))}
+      <div className={styles.intro}>
+        <p className={styles.back}>
+          <Link href="/crews">← Back to all states</Link>
+        </p>
+        <h1 className={landing.title}>Wildland fire crews in {state.name}</h1>
+        <p className={landing.lede}>{stateIntro(state.name, crews)}</p>
+        {/* ?state= makes the map open zoomed to this state's crews
+            (see lib/mapStateParam.js and CrewMap.js). */}
+        <Link className={landing.cta} href={`/map?state=${state.slug}`}>
+          See them on the map →
+        </Link>
+      </div>
+
+      {/* One collapsible row per agency. Native <details>/<summary>: it opens
+          and closes without any JavaScript, works from the keyboard, and the
+          crews inside are in the page's HTML even while it's closed, which
+          is what search engines read. */}
+      <div className={landing.rows}>
+        {groups.map((g) => (
+          <details key={g.label} className={styles.agency} open={openByDefault}>
+            <summary>
+              <h2 className={`${landing.rowTitle} ${styles.agencyName}`}>{g.label}</h2>
+              <span className={styles.count}>
+                {g.crews.length} {g.crews.length === 1 ? "crew" : "crews"}
+              </span>
+              <span className={styles.chevron} aria-hidden="true" />
+            </summary>
+            <ul className={styles.crews}>
+              {g.crews.map((crew, i) => (
+                <CrewItem key={`${crew.display.name}-${i}`} crew={crew} />
+              ))}
+            </ul>
+          </details>
+        ))}
+      </div>
+
+      {submissionsOn && (
+        <div className={`${styles.actions} ${styles.after}`}>
+          {/* ?state= pre-selects this state in the form (SubmitForm.js). */}
+          <Link className={styles.secondary} href={`/submit?state=${state.slug}`}>
+            Know a crew we missed in {state.name}? Add it
+          </Link>
+        </div>
+      )}
     </CrewsShell>
   );
 }
